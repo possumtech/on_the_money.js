@@ -5,8 +5,9 @@
 	}
 
 	[data-item] button[data-action="delete-todo"] {
-		background-color: var(--otm-del-color);
-		border-color: var(--otm-del-color);
+		background-color: var(--otm-danger);
+		border-color: var(--otm-danger);
+		color: var(--otm-danger-inverse);
 
 		/* Presentation glyph lives in CSS; the accessible name is the aria-label. */
 		&::before {

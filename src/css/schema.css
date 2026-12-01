@@ -94,6 +94,44 @@
 		--otm-form-element-border-color: light-dark(#cfd5e2, #2d3545);
 		--otm-form-element-color: light-dark(#23262c, #e6e9ef);
 		--otm-switch-background-color: light-dark(#bfc7d9, #333c4e);
+
+		/* Derived secondary & danger tokens (oklch color-mix — zero scheme duplication) */
+		--otm-secondary: var(--otm-form-element-color);
+		--otm-secondary-background: var(--otm-code-background-color);
+		--otm-secondary-border: var(--otm-form-element-border-color);
+		--otm-secondary-hover-background: color-mix(
+			in oklch,
+			var(--otm-secondary-background) 88%,
+			var(--otm-color)
+		);
+		--otm-secondary-hover-border: color-mix(
+			in oklch,
+			var(--otm-secondary-border) 75%,
+			var(--otm-color)
+		);
+		--otm-secondary-focus: color-mix(
+			in oklch,
+			var(--otm-muted-color) 35%,
+			transparent
+		);
+		--otm-danger: var(--otm-del-color);
+		--otm-danger-inverse: light-dark(#fff, #0f1114);
+		--otm-danger-background: color-mix(
+			in oklch,
+			var(--otm-danger) 12%,
+			transparent
+		);
+		--otm-danger-hover-background: color-mix(
+			in oklch,
+			var(--otm-danger) 20%,
+			transparent
+		);
+		--otm-danger-border: color-mix(
+			in oklch,
+			var(--otm-danger) 55%,
+			transparent
+		);
+		--otm-danger-focus: color-mix(in oklch, var(--otm-danger) 32%, transparent);
 	}
 
 	/* Explicit theme flip on :root, body via the("theme", ...), or any scoped subtree */
@@ -514,16 +552,41 @@
 		}
 	}
 
+	/* Secondary buttons: non-submitting auxiliary HTML controls */
+	button[type="button"],
+	input[type="button"] {
+		background-color: var(--otm-secondary-background);
+		border-color: var(--otm-secondary-border);
+		color: var(--otm-secondary);
+
+		&:hover,
+		&:active {
+			background-color: var(--otm-secondary-hover-background);
+			border-color: var(--otm-secondary-hover-border);
+			color: var(--otm-secondary);
+		}
+
+		&:focus-visible {
+			box-shadow: 0 0 0 var(--otm-outline-width) var(--otm-secondary-focus);
+		}
+	}
+
+	/* Quiet / outlined reset controls */
+	button[type="reset"],
 	input[type="reset"] {
 		background-color: transparent;
-		border-color: var(--otm-form-element-border-color);
+		border-color: var(--otm-secondary-border);
 		color: var(--otm-color);
 
 		&:hover,
 		&:active {
-			background-color: var(--otm-code-background-color);
+			background-color: var(--otm-secondary-background);
 			border-color: var(--otm-muted-color);
 			color: var(--otm-color);
+		}
+
+		&:focus-visible {
+			box-shadow: 0 0 0 var(--otm-outline-width) var(--otm-secondary-focus);
 		}
 	}
 
