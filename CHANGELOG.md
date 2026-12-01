@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.17.0] — 2026-12-01
+
+This pre-1.0 minor release brings native HTML `<button>` type hierarchy (primary `submit`/default, secondary `type="button"`, and quiet/outlined `type="reset"`) and derived light/dark-safe `--otm-secondary-*` and `--otm-danger-*` tokens to `on_the_money/css/schema` — eliminating primary-fill fatigue in dense views without introducing presentational `data-*` utility modifiers. Core JS runtime size is unchanged (`14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped).
+
 ### Added
 
 - **Derived secondary & danger CSS tokens (`on_the_money/css/schema`):** added light/dark-safe `--otm-secondary` (`-background`, `-border`, `-hover-background`, `-hover-border`, `-focus`) and `--otm-danger` (`-inverse`, `-background`, `-hover-background`, `-border`, `-focus`) tokens to `:root` in `src/css/schema.css` via `oklch` `color-mix()` (keeping all 20 color schemes untouched at 3 tokens) so apps can style destructive and custom button tiers without hardcoded hex values or `light-dark()` boilerplate. (#28)
