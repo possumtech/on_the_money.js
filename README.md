@@ -71,6 +71,12 @@ The lint stack bans class selectors, so an OTM site rides on a **classless subst
 
 Available schemes: `amber`, `azure`, `blue`, `cyan`, `fuchsia`, `green`, `grey`, `indigo`, `jade`, `lime`, `orange`, `pink`, `pumpkin`, `purple`, `red`, `sand`, `slate`, `violet`, `yellow`, `zinc`. Any other contract-satisfying classless stylesheet remains swappable.
 
+**Semantic button hierarchy & action tokens.** `schema.css` honors native HTML button types directly — zero custom presentational attributes (`data-tone`, `data-size`, etc. do not belong in HTML):
+- `<button>`, `<button type="submit">`, `<input type="submit">`, `[role="button"]` → **primary** (`--otm-primary-background` / `--otm-primary-inverse`).
+- `<button type="button">`, `<input type="button">` → **secondary** (neutral fill `--otm-secondary-background` / `--otm-secondary-border` / `--otm-secondary`), preventing primary-fill fatigue in toolbars, cards, and modal controls.
+- `<button type="reset">`, `<input type="reset">` → **quiet / outlined** (transparent fill, subtle border).
+- For domain-specific destructive actions (`button[data-action^="delete-"]`, `button[value="remove"]`) and custom button tiers, `schema.css` exports derived light/dark-safe tokens (`--otm-secondary`, `--otm-secondary-background`, `--otm-secondary-border`, `--otm-secondary-hover-background`, `--otm-secondary-hover-border`, `--otm-secondary-focus`, and `--otm-danger`, `--otm-danger-inverse`, `--otm-danger-background`, `--otm-danger-hover-background`, `--otm-danger-border`, `--otm-danger-focus`). Compact row sizing belongs in contextual `structure.css` selectors (`td button`, `li > button`), not HTML modifier attributes.
+
 ## CSS architecture (the 5-S stack)
 
 Both this framework's conventions and its dictatorial Stylelint rules enforce a **five-layer CSS cascade**, ordered explicitly via native `@layer`:

@@ -1090,7 +1090,14 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 	await page.addStyleTag({
 		content: `
 			@layer structure { main > section { display: none; } }
-			@layer style { :root { --otm-heading-color: light-dark(rgb(170, 0, 85), rgb(255, 102, 178)); } }
+			@layer style {
+				:root { --otm-heading-color: light-dark(rgb(170, 0, 85), rgb(255, 102, 178)); }
+				button[value="remove"] {
+					background-color: var(--otm-danger);
+					border-color: var(--otm-danger);
+					color: var(--otm-danger-inverse);
+				}
+			}
 			@layer state { body[data-panel="open"] main > section[data-panel] { display: block; } }
 		`,
 	});
@@ -1105,6 +1112,9 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 					<pre><code id="block-code">const x = 1;</code></pre>
 					<input id="email" type="email" aria-invalid="true">
 					<button id="go" aria-busy="true">Go</button>
+					<button id="secondary-btn" type="button">Cancel</button>
+					<button id="reset-btn" type="reset">Reset</button>
+					<button id="danger-btn" type="submit" value="remove">Delete</button>
 					<button id="icon-btn" aria-label="Sign out"><svg id="decorative-icon" aria-hidden="true" width="16" height="16"></svg></button>
 					<div id="native-hidden" hidden>Hidden</div>
 					<aside id="scoped-dark" data-theme="dark">
@@ -1112,6 +1122,8 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 						<p id="scoped-dark-text">Dark copy</p>
 						<article id="scoped-dark-card">Card</article>
 						<a id="scoped-dark-link" href="#x">Dark</a>
+						<button id="scoped-dark-secondary" type="button">Dark secondary</button>
+						<button id="scoped-dark-danger" type="submit" value="remove">Dark delete</button>
 					</aside>
 					<aside id="scoped-light" data-theme="light">
 						<p id="scoped-light-text">Light copy</p>
@@ -1130,6 +1142,24 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 		const jadeLightUnderline = getComputedStyle(
 			document.querySelector("#link"),
 		).textDecorationColor;
+		const primaryBtnBg = getComputedStyle(
+			document.querySelector("#go"),
+		).backgroundColor;
+		const secondaryLightBg = getComputedStyle(
+			document.querySelector("#secondary-btn"),
+		).backgroundColor;
+		const secondaryLightColor = getComputedStyle(
+			document.querySelector("#secondary-btn"),
+		).color;
+		const resetBtnBg = getComputedStyle(
+			document.querySelector("#reset-btn"),
+		).backgroundColor;
+		const dangerLightBg = getComputedStyle(
+			document.querySelector("#danger-btn"),
+		).backgroundColor;
+		const dangerLightInk = getComputedStyle(
+			document.querySelector("#danger-btn"),
+		).color;
 		const scopedDarkBg = getComputedStyle(
 			document.querySelector("#scoped-dark"),
 		).backgroundColor;
@@ -1148,6 +1178,15 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 		const scopedDarkUnderline = getComputedStyle(
 			document.querySelector("#scoped-dark-link"),
 		).textDecorationColor;
+		const scopedDarkSecondaryBg = getComputedStyle(
+			document.querySelector("#scoped-dark-secondary"),
+		).backgroundColor;
+		const scopedDarkDangerBg = getComputedStyle(
+			document.querySelector("#scoped-dark-danger"),
+		).backgroundColor;
+		const scopedDarkDangerInk = getComputedStyle(
+			document.querySelector("#scoped-dark-danger"),
+		).color;
 		const hiddenDisplay = getComputedStyle(
 			document.querySelector("section[data-panel]"),
 		).display;
@@ -1159,6 +1198,15 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 		).color;
 		const jadeDarkLink = getComputedStyle(
 			document.querySelector("#link"),
+		).color;
+		const secondaryDarkBg = getComputedStyle(
+			document.querySelector("#secondary-btn"),
+		).backgroundColor;
+		const dangerDarkBg = getComputedStyle(
+			document.querySelector("#danger-btn"),
+		).backgroundColor;
+		const dangerDarkInk = getComputedStyle(
+			document.querySelector("#danger-btn"),
 		).color;
 		const scopedLightBg = getComputedStyle(
 			document.querySelector("#scoped-light"),
@@ -1198,11 +1246,23 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 			scopedDarkHeading,
 			jadeLightLink,
 			jadeLightUnderline,
+			primaryBtnBg,
+			secondaryLightBg,
+			secondaryLightColor,
+			secondaryDarkBg,
+			resetBtnBg,
+			dangerLightBg,
+			dangerLightInk,
+			dangerDarkBg,
+			dangerDarkInk,
 			scopedDarkBg,
 			scopedDarkText,
 			scopedDarkCardBg,
 			scopedDarkLink,
 			scopedDarkUnderline,
+			scopedDarkSecondaryBg,
+			scopedDarkDangerBg,
+			scopedDarkDangerInk,
 			scopedLightBg,
 			scopedLightText,
 			jadeDarkLink,
@@ -1224,11 +1284,23 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 	expect(result.darkHeading).toBe("rgb(255, 102, 178)");
 	expect(result.scopedDarkHeading).toBe("rgb(255, 102, 178)");
 	expect(result.jadeLightLink).toBe("rgb(0, 122, 80)");
+	expect(result.primaryBtnBg).toBe("rgb(0, 122, 80)");
+	expect(result.secondaryLightBg).toBe("rgb(243, 245, 247)");
+	expect(result.secondaryLightColor).toBe("rgb(35, 38, 44)");
+	expect(result.secondaryDarkBg).toBe("rgb(28, 33, 44)");
+	expect(result.resetBtnBg).toBe("rgba(0, 0, 0, 0)");
+	expect(result.dangerLightBg).toBe("rgb(180, 52, 45)");
+	expect(result.dangerLightInk).toBe("rgb(255, 255, 255)");
+	expect(result.dangerDarkBg).toBe("rgb(224, 122, 116)");
+	expect(result.dangerDarkInk).toBe("rgb(15, 17, 20)");
 	expect(result.scopedDarkBg).toBe("rgb(19, 23, 31)");
 	expect(result.scopedDarkText).toBe("rgb(194, 199, 208)");
 	expect(result.scopedDarkCardBg).toBe("rgb(24, 28, 37)");
 	expect(result.scopedDarkLink).toBe("rgb(0, 180, 120)");
 	expect(result.scopedDarkUnderline).not.toBe(result.jadeLightUnderline);
+	expect(result.scopedDarkSecondaryBg).toBe("rgb(28, 33, 44)");
+	expect(result.scopedDarkDangerBg).toBe("rgb(224, 122, 116)");
+	expect(result.scopedDarkDangerInk).toBe("rgb(15, 17, 20)");
 	expect(result.scopedLightBg).toBe("rgb(255, 255, 255)");
 	expect(result.scopedLightText).toBe("rgb(55, 60, 68)");
 	expect(result.jadeDarkLink).toBe("rgb(0, 180, 120)");

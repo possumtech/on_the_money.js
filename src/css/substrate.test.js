@@ -56,6 +56,13 @@ test("on_the_money/css ships schema, index, and all 20 Pico color schemes", asyn
 	assert.match(schemaCss, /color-mix\(in oklch,/);
 	assert.doesNotMatch(schemaCss, /prefers-color-scheme/);
 	assert.doesNotMatch(schemaCss, /\[aria-hidden="true"\]/);
+	assert.match(schemaCss, /button\[type="button"\]/);
+	assert.match(schemaCss, /button\[type="reset"\]/);
+	assert.match(schemaCss, /--otm-secondary-background:/);
+	assert.match(schemaCss, /--otm-danger-background:/);
+	assert.match(schemaCss, /--otm-danger-inverse:/);
+	assert.doesNotMatch(schemaCss, /\[data-tone\b/);
+	assert.doesNotMatch(schemaCss, /\[data-size\b/);
 
 	for (const name of EXPECTED_SCHEMES) {
 		const schemeCss = await fs.readFile(

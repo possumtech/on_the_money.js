@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Derived secondary & danger CSS tokens (`on_the_money/css/schema`):** added light/dark-safe `--otm-secondary` (`-background`, `-border`, `-hover-background`, `-hover-border`, `-focus`) and `--otm-danger` (`-inverse`, `-background`, `-hover-background`, `-border`, `-focus`) tokens to `:root` in `src/css/schema.css` via `oklch` `color-mix()` (keeping all 20 color schemes untouched at 3 tokens) so apps can style destructive and custom button tiers without hardcoded hex values or `light-dark()` boilerplate. (#28)
+
+### Changed
+
+- **Native HTML button hierarchy in `on_the_money/css/schema`:** `<button>` / `<button type="submit">` / `<input type="submit">` / `[role="button"]` remain primary (`--otm-primary-background`), `<button type="button">` / `<input type="button">` now default to secondary (`--otm-secondary-background` / `--otm-secondary-border`), and `<button type="reset">` is now styled alongside `<input type="reset">` as quiet/outlined (transparent fill, subtle border) — eliminating primary-fill fatigue in toolbars, rows, and dialogs without introducing presentational `data-*` utility modifiers. Codified the semantic-only substrate boundary in `AGENTS.md` and updated `examples/todo/state.css` to consume `--otm-danger` / `--otm-danger-inverse`. (#28)
+
 ## [0.16.0] — 2026-11-24
 
 This pre-1.0 minor release introduces explicit nested scope boundaries (`data-otm-scope`) for scoped `the(el, ...)` projection across SSR and CSR, extends `HTML-104` to cover SSR `[data-otm-scope]` subtrees, and ships the zero-core-cost WAI-ARIA APG Combobox subpath battery (`on_the_money/combobox`) backed by static `HTML-030` markup validation. Core JS runtime size is `14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped (`+39 B` gzip from `data-otm-scope`; `0 B` from `on_the_money/combobox`).

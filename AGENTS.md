@@ -82,8 +82,13 @@ The styling contract is realized through a 5-layer CSS cascade
 zero-class, Pico-distilled semantic substrate (`on_the_money/css/schema`) and
 20 color schemes (`on_the_money/css/schemes/*`) as CSS subpath exports that the
 JS core bundle does not pay for. Any contract-satisfying classless stylesheet
-remains swappable. App-authored stylesheets split into `structure.css`,
-`style.css`, and `state.css`, enforced by `otm/layer-discipline` in Stylelint.
+remains swappable. `schema.css` styles semantic HTML and WAI-ARIA directly
+(including native `<button>` type hierarchy: primary `submit`/default, secondary
+`type="button"`, and quiet/outlined `type="reset"`) and exports `--otm-*` design
+tokens only — never add presentational `data-*` utility modifiers (such as
+`data-tone`, `data-size`, or `data-variant`) to the substrate. App-authored
+stylesheets split into `structure.css`, `style.css`, and `state.css`, enforced
+by `otm/layer-discipline` in Stylelint.
 
 `otm-build` is feature-complete as a minimal, lossless, optional-`esbuild`
 wrapper for small zero-config MPAs. Do not add a dev server, HMR, config file,
