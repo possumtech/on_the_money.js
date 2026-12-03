@@ -77,7 +77,6 @@ try {
 					...(withESLint ? { eslint: pkg.devDependencies.eslint } : {}),
 					...(withBuild ? { esbuild: pkg.devDependencies.esbuild } : {}),
 				},
-				...(withStylelint || withESLint ? { overrides: pkg.overrides } : {}),
 			}),
 		);
 		await npm(["install", "--ignore-scripts", "--fund=false"], cwd);
