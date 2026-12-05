@@ -1669,3 +1669,83 @@ test("on_the_money/combobox honors WAI-ARIA APG keyboard, focus preservation, di
 		dialogStillOpen: true,
 	});
 });
+
+test("schema.css aligns form > footer at inline-end without inheriting article > footer card bleed", async ({
+	page,
+}) => {
+	await page.addStyleTag({ url: "/src/css/schema.css" });
+	await page.addStyleTag({
+		content: `
+			@layer structure {
+				#start-form > footer { justify-content: flex-start; }
+			}
+		`,
+	});
+	const result = await page.evaluate(() => {
+		document.body.innerHTML = `
+			<main>
+				<article id="card">
+					<form id="card-form">
+						<input id="field" type="text">
+						<footer id="form-footer">
+							<button type="button">Cancel</button>
+							<button id="submit-btn" type="submit">Save</button>
+						</footer>
+					</form>
+					<footer id="card-footer">Card footer</footer>
+				</article>
+				<form id="start-form">
+					<input id="start-field" type="text">
+					<footer id="start-footer">
+						<button id="start-btn" type="submit">Submit</button>
+					</footer>
+				</form>
+			</main>
+		`;
+		const formFooter = getComputedStyle(document.getElementById("form-footer"));
+		const cardFooter = getComputedStyle(document.getElementById("card-footer"));
+		const startFooter = getComputedStyle(
+			document.getElementById("start-footer"),
+		);
+		const fieldRect = document.getElementById("field").getBoundingClientRect();
+		const submitRect = document
+			.getElementById("submit-btn")
+			.getBoundingClientRect();
+		const startFieldRect = document
+			.getElementById("start-field")
+			.getBoundingClientRect();
+		const startBtnRect = document
+			.getElementById("start-btn")
+			.getBoundingClientRect();
+		return {
+			display: formFooter.display,
+			flexWrap: formFooter.flexWrap,
+			alignItems: formFooter.alignItems,
+			justifyContent: formFooter.justifyContent,
+			rowGap: formFooter.rowGap,
+			columnGap: formFooter.columnGap,
+			marginTop: formFooter.marginTop,
+			formFooterMarginLeft: formFooter.marginLeft,
+			formFooterMarginRight: formFooter.marginRight,
+			cardFooterMarginLeft: cardFooter.marginLeft,
+			trailingAligned: Math.abs(fieldRect.right - submitRect.right) < 1,
+			startAligned: Math.abs(startFieldRect.left - startBtnRect.left) < 1,
+			structureOverride: startFooter.justifyContent,
+		};
+	});
+	expect(result.justifyContent).toMatch(/^(?:flex|flow)-end$/);
+	expect(result.structureOverride).toMatch(/^(?:flex|flow)-start$/);
+	expect(result).toMatchObject({
+		display: "flex",
+		flexWrap: "wrap",
+		alignItems: "center",
+		rowGap: "8px",
+		columnGap: "8px",
+		marginTop: "16px",
+		formFooterMarginLeft: "0px",
+		formFooterMarginRight: "0px",
+		cardFooterMarginLeft: "-16px",
+		trailingAligned: true,
+		startAligned: true,
+	});
+});
