@@ -591,6 +591,15 @@
 	}
 
 	/* Form controls */
+	form > footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: calc(var(--otm-spacing) * 0.5);
+		margin-block-start: var(--otm-spacing);
+	}
+
 	fieldset {
 		margin-block: 0 var(--otm-spacing);
 		margin-inline: 0;

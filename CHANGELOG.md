@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Classless form action bar alignment (`on_the_money/css/schema`):** added a default `form > footer` rule in `@layer schema` (`display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--otm-spacing) * 0.5); margin-block-start: var(--otm-spacing)`) so semantic forms align submit/secondary buttons cleanly at the inline end without touching `article > footer`'s direct-child card bleed or introducing `data-*` utility modifiers. Easily overridden in `@layer structure`; documented the HTML-AAM `<dialog><article>` landmark guideline in `README.md`. (#30)
+
+### Changed
+
+- **Upstream tooling & removed `minimatch` override:** updated devDependencies (`@biomejs/biome` `2.6.10`, `@playwright/test` `1.65.2`, `eslint` `10.16.0`, `stylelint` `18.2.0`, `stylelint-config-standard` `41.1.0`), refreshed transitive lockfile packages (`cross-spawn` `7.1.2` resolving `GHSA-ghv9-86vm-4v8m`, `minimatch` `11.0.10`), and removed the now-obsolete `overrides.minimatch` requirement from `package.json`, `scripts/check-package.js`, and `README.md`. (#29)
+
 ## [0.17.0] — 2026-12-01
 
 This pre-1.0 minor release brings native HTML `<button>` type hierarchy (primary `submit`/default, secondary `type="button"`, and quiet/outlined `type="reset"`) and derived light/dark-safe `--otm-secondary-*` and `--otm-danger-*` tokens to `on_the_money/css/schema` — eliminating primary-fill fatigue in dense views without introducing presentational `data-*` utility modifiers. Core JS runtime size is unchanged (`14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped).
