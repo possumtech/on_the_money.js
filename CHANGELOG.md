@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.18.0] — 2026-12-05
+
+This pre-1.0 minor release adds default classless `form > footer` inline-end action bar alignment to `on_the_money/css/schema` (`@layer schema`) and drops the previously required `overrides.minimatch` workaround following upstream ESLint 10 dependency updates. Core JS runtime size is unchanged (`14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped).
+
 ### Added
 
 - **Classless form action bar alignment (`on_the_money/css/schema`):** added a default `form > footer` rule in `@layer schema` (`display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(var(--otm-spacing) * 0.5); margin-block-start: var(--otm-spacing)`) so semantic forms align submit/secondary buttons cleanly at the inline end without touching `article > footer`'s direct-child card bleed or introducing `data-*` utility modifiers. Easily overridden in `@layer structure`; documented the HTML-AAM `<dialog><article>` landmark guideline in `README.md`. (#30)
