@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.19.0] — 2026-12-06
+
+This pre-1.0 minor release introduces 8 curated, MIT-licensed, dual-polarity `light-dark()` full-palette schemes (`catppuccin`, `everforest`, `flexoki`, `gruvbox`, `kanagawa`, `nord`, `rose-pine`, `tokyo-night`), trims the redundant Pico accent synonym schemes down to 8 crisp neutral-surface accents (`amber`, `azure`, `cyan`, `green`, `pink`, `purple`, `red`, `zinc`), enforces automated WCAG 2.1 AA (`>= 4.5:1`) contrast across all 16 schemes in both polarities (`918` assertions), and refines `schema.css` hover tinting and checked switch-thumb contrast. Core JS runtime size is unchanged (`14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped). Review the pre-1.0 removal of 12 accent synonym subpaths below when upgrading.
+
 ### Added
 
 - **Curated dual-polarity full-palette schemes (`on_the_money/css/schemes/*`):** added 8 MIT-licensed community palettes — `catppuccin` (Latte / Mocha), `everforest` (Light / Dark), `flexoki` (Light / Dark), `gruvbox` (Light / Dark), `kanagawa` (Lotus / Wave), `nord` (Snow Storm / Polar Night), `rose-pine` (Dawn / Main), and `tokyo-night` (Day / Night) — overriding all 23 irreducible `--otm-*` tokens via native `light-dark()` without duplicating `schema.css`'s derived `oklch` `color-mix()` tokens. Every shipped scheme (`16/16`) and `schema.css` default is verified against WCAG 2.1 AA (`>= 4.5:1`) in both polarities (using OKLCH lightness-only tuning where raw terminal hex values fall below AA). Documented the canonical palette-to-`--otm-*` token contract and safe single-polarity locking for external theme generators in `README.md`. (#31)
