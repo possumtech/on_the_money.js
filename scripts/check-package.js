@@ -177,7 +177,8 @@ try {
 				assert.equal(typeof combobox, "function");
 				assert.ok(require.resolve("on_the_money/css").endsWith("src/css/index.css"));
 				assert.ok(require.resolve("on_the_money/css/schema").endsWith("src/css/schema.css"));
-				assert.ok(require.resolve("on_the_money/css/schemes/jade").endsWith("src/css/schemes/jade.css"));
+				assert.ok(require.resolve("on_the_money/css/schemes/green").endsWith("src/css/schemes/green.css"));
+				assert.ok(require.resolve("on_the_money/css/schemes/catppuccin").endsWith("src/css/schemes/catppuccin.css"));
 				assert.throws(() => require.resolve("esbuild"), {code: "MODULE_NOT_FOUND"});
 				assert.throws(() => require.resolve("stylelint"), {code: "MODULE_NOT_FOUND"});
 				assert.throws(() => require.resolve("braces"), {code: "MODULE_NOT_FOUND"});

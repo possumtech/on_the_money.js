@@ -79,16 +79,23 @@ template rendering, virtual scrolling, or JS positioning engines to it.
 
 The styling contract is realized through a 5-layer CSS cascade
 (`@layer schema, scheme, structure, style, state;`). OTM ships a first-party,
-zero-class, Pico-distilled semantic substrate (`on_the_money/css/schema`) and
-20 color schemes (`on_the_money/css/schemes/*`) as CSS subpath exports that the
-JS core bundle does not pay for. Any contract-satisfying classless stylesheet
-remains swappable. `schema.css` styles semantic HTML and WAI-ARIA directly
-(including native `<button>` type hierarchy: primary `submit`/default, secondary
-`type="button"`, and quiet/outlined `type="reset"`) and exports `--otm-*` design
-tokens only — never add presentational `data-*` utility modifiers (such as
-`data-tone`, `data-size`, or `data-variant`) to the substrate. App-authored
-stylesheets split into `structure.css`, `style.css`, and `state.css`, enforced
-by `otm/layer-discipline` in Stylelint.
+zero-class semantic substrate (`on_the_money/css/schema`) and 16 dual-polarity
+`light-dark()` color schemes (`on_the_money/css/schemes/*`: 8 neutral-surface
+accent schemes + 8 MIT-licensed full-palette community schemes) as CSS subpath
+exports that the JS core bundle does not pay for. Every shipped scheme must
+preserve `the("theme", "light" | "dark")` switching (never emit bare
+`color-scheme:` locks inside built-in schemes) and pass automated WCAG AA
+(`>= 4.5:1`) contrast verification in both polarities without duplicating
+`schema.css`'s derived `oklch` `color-mix()` tokens. Distro-specific or
+single-polarity novelty themes stay out of `on_the_money` and ride on the
+documented `--otm-*` token contract. Any contract-satisfying classless
+stylesheet remains swappable. `schema.css` styles semantic HTML and WAI-ARIA
+directly (including native `<button>` type hierarchy: primary `submit`/default,
+secondary `type="button"`, and quiet/outlined `type="reset"`) and exports
+`--otm-*` design tokens only — never add presentational `data-*` utility
+modifiers (such as `data-tone`, `data-size`, or `data-variant`) to the
+substrate. App-authored stylesheets split into `structure.css`, `style.css`,
+and `state.css`, enforced by `otm/layer-discipline` in Stylelint.
 
 `otm-build` is feature-complete as a minimal, lossless, optional-`esbuild`
 wrapper for small zero-config MPAs. Do not add a dev server, HMR, config file,

@@ -1,0 +1,34 @@
+/*!
+ * on_the_money.js — scheme: flexoki (Light / Dark)
+ * Adapted from Flexoki (MIT License, https://github.com/kepano/flexoki).
+ * Lightness tuned in OKLCH where needed for WCAG AA (>= 4.5:1) contrast.
+ */
+@layer schema, scheme, structure, style, state;
+
+@layer scheme {
+	:root {
+		--otm-primary: light-dark(#205ea6, #5294ce);
+		--otm-primary-background: light-dark(#205ea6, #4385be);
+		--otm-primary-inverse: light-dark(#fffcf0, #100f0f);
+		--otm-background-color: light-dark(#fffcf0, #100f0f);
+		--otm-color: light-dark(#100f0f, #cecdc3);
+		--otm-heading-color: light-dark(#100f0f, #f2f0e5);
+		--otm-muted-color: light-dark(#575653, #9f9d96);
+		--otm-muted-border-color: light-dark(#e6e4d9, #282726);
+		--otm-card-background-color: light-dark(#f2f0e5, #1c1b1a);
+		--otm-card-sectioning-background-color: light-dark(#e6e4d9, #282726);
+		--otm-code-background-color: light-dark(#f2f0e5, #282726);
+		--otm-mark-background-color: light-dark(#f6e2a0, #4d3a0b);
+		--otm-mark-color: light-dark(#100f0f, #f2f0e5);
+		--otm-ins-color: light-dark(#5c7400, #879a39);
+		--otm-del-color: light-dark(#af3029, #de594b);
+		--otm-danger-inverse: light-dark(#fffcf0, #100f0f);
+		--otm-invalid-color: light-dark(#af3029, #de594b);
+		--otm-valid-color: light-dark(#137871, #3aa99f);
+		--otm-form-element-background-color: light-dark(#fffcf0, #1c1b1a);
+		--otm-form-element-active-background-color: light-dark(#fff, #100f0f);
+		--otm-form-element-border-color: light-dark(#cecdc3, #403e3c);
+		--otm-form-element-color: light-dark(#100f0f, #cecdc3);
+		--otm-switch-background-color: light-dark(#b7b5ac, #575653);
+	}
+}

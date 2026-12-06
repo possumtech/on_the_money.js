@@ -1,0 +1,34 @@
+/*!
+ * on_the_money.js — scheme: tokyo-night (Day / Night)
+ * Adapted from Tokyo Night (MIT License, https://github.com/folke/tokyonight.nvim).
+ * Lightness tuned in OKLCH where needed for WCAG AA (>= 4.5:1) contrast.
+ */
+@layer schema, scheme, structure, style, state;
+
+@layer scheme {
+	:root {
+		--otm-primary: light-dark(#0058bd, #7aa2f7);
+		--otm-primary-background: light-dark(#2272de, #7aa2f7);
+		--otm-primary-inverse: light-dark(#fff, #16161e);
+		--otm-background-color: light-dark(#e1e2e7, #1a1b26);
+		--otm-color: light-dark(#343b58, #c0caf5);
+		--otm-heading-color: light-dark(#1e2233, #dce2fa);
+		--otm-muted-color: light-dark(#555b73, #9aa5ce);
+		--otm-muted-border-color: light-dark(#c4c8da, #3b4261);
+		--otm-card-background-color: light-dark(#eceef2, #24283b);
+		--otm-card-sectioning-background-color: light-dark(#d5d6db, #292e42);
+		--otm-code-background-color: light-dark(#d5d6db, #292e42);
+		--otm-mark-background-color: light-dark(#f0d7a0, #3b4261);
+		--otm-mark-color: light-dark(#1e2233, #e0af68);
+		--otm-ins-color: light-dark(#506c30, #9ece6a);
+		--otm-del-color: light-dark(#c6004b, #f7768e);
+		--otm-danger-inverse: light-dark(#fff, #16161e);
+		--otm-invalid-color: light-dark(#b63336, #f7768e);
+		--otm-valid-color: light-dark(#356d65, #73daca);
+		--otm-form-element-background-color: light-dark(#f2f3f7, #16161e);
+		--otm-form-element-active-background-color: light-dark(#fff, #16161e);
+		--otm-form-element-border-color: light-dark(#a8aecb, #414868);
+		--otm-form-element-color: light-dark(#2e344d, #c0caf5);
+		--otm-switch-background-color: light-dark(#9699a3, #565f89);
+	}
+}

@@ -9,30 +9,178 @@ import config from "../stylelint/config.js";
 const cssDir = fileURLToPath(new URL(".", import.meta.url));
 const schemesDir = path.join(cssDir, "schemes");
 
-const EXPECTED_SCHEMES = [
+const ACCENT_SCHEMES = [
 	"amber",
 	"azure",
-	"blue",
 	"cyan",
-	"fuchsia",
 	"green",
-	"grey",
-	"indigo",
-	"jade",
-	"lime",
-	"orange",
 	"pink",
-	"pumpkin",
 	"purple",
 	"red",
-	"sand",
-	"slate",
-	"violet",
-	"yellow",
 	"zinc",
 ];
 
-test("on_the_money/css ships schema, index, and all 20 Pico color schemes", async () => {
+const PALETTE_SCHEMES = [
+	"catppuccin",
+	"everforest",
+	"flexoki",
+	"gruvbox",
+	"kanagawa",
+	"nord",
+	"rose-pine",
+	"tokyo-night",
+];
+
+const EXPECTED_SCHEMES = [...ACCENT_SCHEMES, ...PALETTE_SCHEMES].sort();
+
+const IRREDUCIBLE_PALETTE_TOKENS = [
+	"--otm-primary",
+	"--otm-primary-background",
+	"--otm-primary-inverse",
+	"--otm-background-color",
+	"--otm-color",
+	"--otm-heading-color",
+	"--otm-muted-color",
+	"--otm-muted-border-color",
+	"--otm-card-background-color",
+	"--otm-card-sectioning-background-color",
+	"--otm-code-background-color",
+	"--otm-mark-background-color",
+	"--otm-mark-color",
+	"--otm-ins-color",
+	"--otm-del-color",
+	"--otm-danger-inverse",
+	"--otm-invalid-color",
+	"--otm-valid-color",
+	"--otm-form-element-background-color",
+	"--otm-form-element-active-background-color",
+	"--otm-form-element-border-color",
+	"--otm-form-element-color",
+	"--otm-switch-background-color",
+];
+
+const DERIVED_TOKENS = [
+	"--otm-primary-hover",
+	"--otm-primary-hover-background",
+	"--otm-primary-underline",
+	"--otm-primary-focus",
+	"--otm-text-selection-color",
+	"--otm-table-row-stripped-background-color",
+	"--otm-modal-overlay-background-color",
+	"--otm-secondary",
+	"--otm-secondary-background",
+	"--otm-secondary-border",
+	"--otm-secondary-hover-background",
+	"--otm-secondary-hover-border",
+	"--otm-secondary-focus",
+	"--otm-danger",
+	"--otm-danger-background",
+	"--otm-danger-hover-background",
+	"--otm-danger-border",
+	"--otm-danger-focus",
+];
+
+const parseLightDarkTokens = (css) => {
+	const light = {};
+	const dark = {};
+	for (const match of css.matchAll(
+		/(--otm-[a-z0-9-]+)\s*:\s*light-dark\(\s*(#[0-9a-fA-F]{3,6})\s*,\s*(#[0-9a-fA-F]{3,6})\s*\)\s*;/g,
+	)) {
+		light[match[1]] = match[2];
+		dark[match[1]] = match[3];
+	}
+	return { light, dark };
+};
+
+const luminance = (hex) => {
+	const raw = hex.slice(1);
+	const full = raw.length === 3 ? [...raw].map((c) => c + c).join("") : raw;
+	const [r, g, b] = [0, 2, 4].map((i) => {
+		const c = Number.parseInt(full.slice(i, i + 2), 16) / 255;
+		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+const contrastRatio = (a, b) => {
+	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+	return (hi + 0.05) / (lo + 0.05);
+};
+
+const assertWcagAA = (label, tokens) => {
+	const pairs = [
+		["body on background", "--otm-color", "--otm-background-color"],
+		["body on card", "--otm-color", "--otm-card-background-color"],
+		[
+			"body on card section",
+			"--otm-color",
+			"--otm-card-sectioning-background-color",
+		],
+		["body on code", "--otm-color", "--otm-code-background-color"],
+		["heading on background", "--otm-heading-color", "--otm-background-color"],
+		["heading on card", "--otm-heading-color", "--otm-card-background-color"],
+		[
+			"heading on card section",
+			"--otm-heading-color",
+			"--otm-card-sectioning-background-color",
+		],
+		["muted on background", "--otm-muted-color", "--otm-background-color"],
+		["muted on card", "--otm-muted-color", "--otm-card-background-color"],
+		[
+			"muted on card section",
+			"--otm-muted-color",
+			"--otm-card-sectioning-background-color",
+		],
+		["link on background", "--otm-primary", "--otm-background-color"],
+		["link on card", "--otm-primary", "--otm-card-background-color"],
+		[
+			"link on card section",
+			"--otm-primary",
+			"--otm-card-sectioning-background-color",
+		],
+		["primary button", "--otm-primary-inverse", "--otm-primary-background"],
+		[
+			"form text on control",
+			"--otm-form-element-color",
+			"--otm-form-element-background-color",
+		],
+		[
+			"form text on active control",
+			"--otm-form-element-color",
+			"--otm-form-element-active-background-color",
+		],
+		[
+			"secondary button",
+			"--otm-form-element-color",
+			"--otm-code-background-color",
+		],
+		["mark text", "--otm-mark-color", "--otm-mark-background-color"],
+		["ins on background", "--otm-ins-color", "--otm-background-color"],
+		["ins on card", "--otm-ins-color", "--otm-card-background-color"],
+		["del on background", "--otm-del-color", "--otm-background-color"],
+		["del on card", "--otm-del-color", "--otm-card-background-color"],
+		["danger button", "--otm-danger-inverse", "--otm-del-color"],
+		["valid on background", "--otm-valid-color", "--otm-background-color"],
+		["valid on card", "--otm-valid-color", "--otm-card-background-color"],
+		["invalid on background", "--otm-invalid-color", "--otm-background-color"],
+		["invalid on card", "--otm-invalid-color", "--otm-card-background-color"],
+	];
+	for (const [desc, fgKey, bgKey] of pairs) {
+		const fg = tokens[fgKey];
+		const bg = tokens[bgKey];
+		assert.ok(
+			fg && bg,
+			`${label}: missing token for ${desc} (${fgKey}/${bgKey})`,
+		);
+		const ratio = contrastRatio(fg, bg);
+		assert.ok(
+			ratio >= 4.5,
+			`${label}: ${desc} (${fg} on ${bg}) contrast ${ratio.toFixed(2)}:1 < 4.5:1 WCAG AA`,
+		);
+	}
+};
+
+test("on_the_money/css ships schema, index, 8 neutral accent schemes, and 8 dual-polarity palette schemes", async () => {
 	const entries = (await fs.readdir(schemesDir))
 		.filter((name) => name.endsWith(".css"))
 		.map((name) => name.slice(0, -4))
@@ -65,14 +213,49 @@ test("on_the_money/css ships schema, index, and all 20 Pico color schemes", asyn
 	assert.doesNotMatch(schemaCss, /\[data-tone\b/);
 	assert.doesNotMatch(schemaCss, /\[data-size\b/);
 
+	const base = parseLightDarkTokens(schemaCss);
+	assertWcagAA("schema (light)", base.light);
+	assertWcagAA("schema (dark)", base.dark);
+
 	for (const name of EXPECTED_SCHEMES) {
 		const schemeCss = await fs.readFile(
 			path.join(schemesDir, `${name}.css`),
 			"utf8",
 		);
+		assert.match(
+			schemeCss,
+			/@layer\s+schema,\s*scheme,\s*structure,\s*style,\s*state;/,
+		);
 		assert.match(schemeCss, /@layer\s+scheme\s*\{/);
 		assert.match(schemeCss, /light-dark\(/);
 		assert.doesNotMatch(schemeCss, /prefers-color-scheme/);
+		// Built-in schemes must stay dual-polarity so the("theme", ...) never hits split-brain color-scheme.
+		assert.doesNotMatch(schemeCss, /\bcolor-scheme\s*:/);
+		for (const derived of DERIVED_TOKENS) {
+			assert.doesNotMatch(
+				schemeCss,
+				new RegExp(`${derived}\\s*:`),
+				`${name}.css must not duplicate derived token ${derived}`,
+			);
+		}
+
+		const parsed = parseLightDarkTokens(schemeCss);
+		if (PALETTE_SCHEMES.includes(name)) {
+			assert.deepEqual(
+				Object.keys(parsed.light).sort(),
+				[...IRREDUCIBLE_PALETTE_TOKENS].sort(),
+				`${name}.css must declare exactly the canonical irreducible token set`,
+			);
+		} else {
+			assert.deepEqual(Object.keys(parsed.light).sort(), [
+				"--otm-primary",
+				"--otm-primary-background",
+				"--otm-primary-inverse",
+			]);
+		}
+
+		assertWcagAA(`${name} (light)`, { ...base.light, ...parsed.light });
+		assertWcagAA(`${name} (dark)`, { ...base.dark, ...parsed.dark });
 	}
 });
 
