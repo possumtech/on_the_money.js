@@ -1,0 +1,34 @@
+/*!
+ * on_the_money.js — scheme: catppuccin (Latte / Mocha)
+ * Adapted from Catppuccin (MIT License, https://catppuccin.com).
+ * Lightness tuned in OKLCH where needed for WCAG AA (>= 4.5:1) contrast.
+ */
+@layer schema, scheme, structure, style, state;
+
+@layer scheme {
+	:root {
+		--otm-primary: light-dark(#135cea, #89b4fa);
+		--otm-primary-background: light-dark(#1e66f5, #89b4fa);
+		--otm-primary-inverse: light-dark(#fff, #11111b);
+		--otm-background-color: light-dark(#eff1f5, #181825);
+		--otm-color: light-dark(#4c4f69, #cdd6f4);
+		--otm-heading-color: light-dark(#3b3e54, #e2e8fa);
+		--otm-muted-color: light-dark(#5c5f77, #a6adc8);
+		--otm-muted-border-color: light-dark(#ccd0da, #313244);
+		--otm-card-background-color: light-dark(#fff, #1e1e2e);
+		--otm-card-sectioning-background-color: light-dark(#e6e9ef, #313244);
+		--otm-code-background-color: light-dark(#e6e9ef, #313244);
+		--otm-mark-background-color: light-dark(#f9e2af, #45475a);
+		--otm-mark-color: light-dark(#4c4f69, #f9e2af);
+		--otm-ins-color: light-dark(#207d00, #a6e3a1);
+		--otm-del-color: light-dark(#d20f39, #f38ba8);
+		--otm-danger-inverse: light-dark(#fff, #11111b);
+		--otm-invalid-color: light-dark(#d20f39, #f38ba8);
+		--otm-valid-color: light-dark(#207d00, #a6e3a1);
+		--otm-form-element-background-color: light-dark(#fff, #181825);
+		--otm-form-element-active-background-color: light-dark(#fff, #11111b);
+		--otm-form-element-border-color: light-dark(#bcc0cc, #45475a);
+		--otm-form-element-color: light-dark(#4c4f69, #cdd6f4);
+		--otm-switch-background-color: light-dark(#acb0be, #585b70);
+	}
+}

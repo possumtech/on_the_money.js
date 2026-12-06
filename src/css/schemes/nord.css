@@ -1,0 +1,34 @@
+/*!
+ * on_the_money.js — scheme: nord (Snow Storm / Polar Night)
+ * Adapted from Nord (MIT License, https://www.nordtheme.com).
+ * Lightness tuned in OKLCH where needed for WCAG AA (>= 4.5:1) contrast.
+ */
+@layer schema, scheme, structure, style, state;
+
+@layer scheme {
+	:root {
+		--otm-primary: light-dark(#476993, #8ec6d6);
+		--otm-primary-background: light-dark(#5577a2, #88c0d0);
+		--otm-primary-inverse: light-dark(#fff, #242933);
+		--otm-background-color: light-dark(#eceff4, #2e3440);
+		--otm-color: light-dark(#2e3440, #e5e9f0);
+		--otm-heading-color: light-dark(#242933, #eceff4);
+		--otm-muted-color: light-dark(#4c566a, #b4bed0);
+		--otm-muted-border-color: light-dark(#d8dee9, #4c566a);
+		--otm-card-background-color: light-dark(#fff, #3b4252);
+		--otm-card-sectioning-background-color: light-dark(#e5e9f0, #434c5e);
+		--otm-code-background-color: light-dark(#e5e9f0, #434c5e);
+		--otm-mark-background-color: light-dark(#ebcb8b, #4c566a);
+		--otm-mark-color: light-dark(#2e3440, #ebcb8b);
+		--otm-ins-color: light-dark(#5a7244, #a3be8c);
+		--otm-del-color: light-dark(#aa4e58, #f7939b);
+		--otm-danger-inverse: light-dark(#fff, #242933);
+		--otm-invalid-color: light-dark(#aa4e58, #f7939b);
+		--otm-valid-color: light-dark(#487272, #8fbcbb);
+		--otm-form-element-background-color: light-dark(#fff, #272c36);
+		--otm-form-element-active-background-color: light-dark(#fff, #242933);
+		--otm-form-element-border-color: light-dark(#c2cad8, #5b667c);
+		--otm-form-element-color: light-dark(#2e3440, #eceff4);
+		--otm-switch-background-color: light-dark(#aeb7c6, #5b667c);
+	}
+}

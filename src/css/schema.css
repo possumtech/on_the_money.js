@@ -38,12 +38,12 @@
 		--otm-primary-hover: color-mix(
 			in oklch,
 			var(--otm-primary) 82%,
-			CanvasText
+			var(--otm-color)
 		);
 		--otm-primary-hover-background: color-mix(
 			in oklch,
 			var(--otm-primary-background) 85%,
-			CanvasText
+			var(--otm-color)
 		);
 		--otm-primary-underline: color-mix(
 			in oklch,
@@ -693,7 +693,9 @@
 			block-size: 1rem;
 			border-radius: 50%;
 			background-color: #fff;
-			transition: translate var(--otm-transition);
+			transition:
+				translate var(--otm-transition),
+				background-color var(--otm-transition);
 		}
 
 		&:checked {
@@ -701,6 +703,7 @@
 
 			&::before {
 				translate: 1rem 0;
+				background-color: var(--otm-primary-inverse);
 			}
 		}
 	}

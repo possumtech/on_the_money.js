@@ -1086,7 +1086,7 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 	page,
 }) => {
 	await page.addStyleTag({ url: "/src/css/schema.css" });
-	await page.addStyleTag({ url: "/src/css/schemes/jade.css" });
+	await page.addStyleTag({ url: "/src/css/schemes/green.css" });
 	await page.addStyleTag({
 		content: `
 			@layer structure { main > section { display: none; } }
@@ -1283,8 +1283,8 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 	expect(result.lightHeading).toBe("rgb(170, 0, 85)");
 	expect(result.darkHeading).toBe("rgb(255, 102, 178)");
 	expect(result.scopedDarkHeading).toBe("rgb(255, 102, 178)");
-	expect(result.jadeLightLink).toBe("rgb(0, 122, 80)");
-	expect(result.primaryBtnBg).toBe("rgb(0, 122, 80)");
+	expect(result.jadeLightLink).toBe("rgb(46, 125, 50)");
+	expect(result.primaryBtnBg).toBe("rgb(46, 125, 50)");
 	expect(result.secondaryLightBg).toBe("rgb(243, 245, 247)");
 	expect(result.secondaryLightColor).toBe("rgb(35, 38, 44)");
 	expect(result.secondaryDarkBg).toBe("rgb(28, 33, 44)");
@@ -1296,14 +1296,14 @@ test("5-S CSS substrate (schema + scheme + @layer) responds to the('theme'), sco
 	expect(result.scopedDarkBg).toBe("rgb(19, 23, 31)");
 	expect(result.scopedDarkText).toBe("rgb(194, 199, 208)");
 	expect(result.scopedDarkCardBg).toBe("rgb(24, 28, 37)");
-	expect(result.scopedDarkLink).toBe("rgb(0, 180, 120)");
+	expect(result.scopedDarkLink).toBe("rgb(85, 184, 90)");
 	expect(result.scopedDarkUnderline).not.toBe(result.jadeLightUnderline);
 	expect(result.scopedDarkSecondaryBg).toBe("rgb(28, 33, 44)");
 	expect(result.scopedDarkDangerBg).toBe("rgb(224, 122, 116)");
 	expect(result.scopedDarkDangerInk).toBe("rgb(15, 17, 20)");
 	expect(result.scopedLightBg).toBe("rgb(255, 255, 255)");
 	expect(result.scopedLightText).toBe("rgb(55, 60, 68)");
-	expect(result.jadeDarkLink).toBe("rgb(0, 180, 120)");
+	expect(result.jadeDarkLink).toBe("rgb(85, 184, 90)");
 	expect(result.hiddenDisplay).toBe("none");
 	expect(result.openDisplay).toBe("block");
 	expect(result.invalidBorder).toBe("rgb(224, 112, 112)");
@@ -1747,5 +1747,85 @@ test("schema.css aligns form > footer at inline-end without inheriting article >
 		cardFooterMarginLeft: "-16px",
 		trailingAligned: true,
 		startAligned: true,
+	});
+});
+
+test("full-palette dual-polarity scheme switches surfaces, ink, secondary buttons, and switch thumbs via the('theme')", async ({
+	page,
+}) => {
+	await page.addStyleTag({ url: "/src/css/schema.css" });
+	await page.addStyleTag({ url: "/src/css/schemes/catppuccin.css" });
+	const result = await page.evaluate(async () => {
+		const { the } = await import("/src/core/index.js");
+		document.body.innerHTML = `
+			<main>
+				<article id="card">
+					<button id="primary" type="submit">Save</button>
+					<button id="secondary" type="button">Cancel</button>
+					<input id="sw" type="checkbox" role="switch" checked>
+				</article>
+				<aside id="scoped-dark" data-theme="dark">
+					<article id="scoped-card">
+						<button id="scoped-primary" type="submit">Dark save</button>
+					</article>
+				</aside>
+			</main>
+		`;
+		the("theme", "light");
+		const light = {
+			bg: getComputedStyle(document.body).backgroundColor,
+			card: getComputedStyle(document.getElementById("card")).backgroundColor,
+			primaryBg: getComputedStyle(document.getElementById("primary"))
+				.backgroundColor,
+			primaryInk: getComputedStyle(document.getElementById("primary")).color,
+			secondaryBg: getComputedStyle(document.getElementById("secondary"))
+				.backgroundColor,
+			switchThumb: getComputedStyle(document.getElementById("sw"), "::before")
+				.backgroundColor,
+			scopedBg: getComputedStyle(document.getElementById("scoped-dark"))
+				.backgroundColor,
+			scopedCard: getComputedStyle(document.getElementById("scoped-card"))
+				.backgroundColor,
+			scopedPrimaryInk: getComputedStyle(
+				document.getElementById("scoped-primary"),
+			).color,
+		};
+		the("theme", "dark");
+		// Flush button/switch color transitions so computed style reflects settled dark tokens.
+		void document.body.offsetHeight;
+		for (const anim of document.getAnimations({ subtree: true })) anim.finish();
+		const dark = {
+			bg: getComputedStyle(document.body).backgroundColor,
+			card: getComputedStyle(document.getElementById("card")).backgroundColor,
+			primaryBg: getComputedStyle(document.getElementById("primary"))
+				.backgroundColor,
+			primaryInk: getComputedStyle(document.getElementById("primary")).color,
+			secondaryBg: getComputedStyle(document.getElementById("secondary"))
+				.backgroundColor,
+			switchThumb: getComputedStyle(document.getElementById("sw"), "::before")
+				.backgroundColor,
+		};
+		return { light, dark };
+	});
+	expect(result).toEqual({
+		light: {
+			bg: "rgb(239, 241, 245)", // #eff1f5 Latte base
+			card: "rgb(255, 255, 255)", // #fff
+			primaryBg: "rgb(30, 102, 245)", // #1e66f5
+			primaryInk: "rgb(255, 255, 255)", // #fff
+			secondaryBg: "rgb(230, 233, 239)", // #e6e9ef Latte mantle
+			switchThumb: "rgb(255, 255, 255)", // var(--otm-primary-inverse)
+			scopedBg: "rgb(24, 24, 37)", // #181825 Mocha mantle
+			scopedCard: "rgb(30, 30, 46)", // #1e1e2e Mocha base
+			scopedPrimaryInk: "rgb(17, 17, 27)", // #11111b Mocha crust
+		},
+		dark: {
+			bg: "rgb(24, 24, 37)", // #181825 Mocha mantle
+			card: "rgb(30, 30, 46)", // #1e1e2e Mocha base
+			primaryBg: "rgb(137, 180, 250)", // #89b4fa Mocha blue
+			primaryInk: "rgb(17, 17, 27)", // #11111b Mocha crust
+			secondaryBg: "rgb(49, 50, 68)", // #313244 Mocha surface0
+			switchThumb: "rgb(17, 17, 27)", // var(--otm-primary-inverse)
+		},
 	});
 });

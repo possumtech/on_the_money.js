@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Curated dual-polarity full-palette schemes (`on_the_money/css/schemes/*`):** added 8 MIT-licensed community palettes — `catppuccin` (Latte / Mocha), `everforest` (Light / Dark), `flexoki` (Light / Dark), `gruvbox` (Light / Dark), `kanagawa` (Lotus / Wave), `nord` (Snow Storm / Polar Night), `rose-pine` (Dawn / Main), and `tokyo-night` (Day / Night) — overriding all 23 irreducible `--otm-*` tokens via native `light-dark()` without duplicating `schema.css`'s derived `oklch` `color-mix()` tokens. Every shipped scheme (`16/16`) and `schema.css` default is verified against WCAG 2.1 AA (`>= 4.5:1`) in both polarities (using OKLCH lightness-only tuning where raw terminal hex values fall below AA). Documented the canonical palette-to-`--otm-*` token contract and safe single-polarity locking for external theme generators in `README.md`. (#31)
+
+### Changed
+
+- **Improved `schema.css` tint harmony & switch contrast:** switched `--otm-primary-hover` and `--otm-primary-hover-background` from `CanvasText` to `var(--otm-color)` (harmonizing hover states on warm/editorial full palettes), and updated `input[type="checkbox"][role="switch"]:checked::before` from hardcoded `#fff` to `var(--otm-primary-inverse)` so checked switches stay legible on pastel dark-mode accents. Updated `examples/todo` from `jade` to `green`. (#31)
+
+### Removed
+
+- **Breaking (pre-1.0) — Trimmed redundant Pico accent synonym schemes:** narrowed the neutral-surface accent set from 20 to 8 distinct, non-redundant hues (`amber`, `azure`, `cyan`, `green`, `pink`, `purple`, `red`, `zinc`), removing `blue`, `fuchsia`, `grey`, `indigo`, `jade`, `lime`, `orange`, `pumpkin`, `sand`, `slate`, `violet`, and `yellow`. (#31)
+
 ## [0.18.0] — 2026-12-05
 
 This pre-1.0 minor release adds default classless `form > footer` inline-end action bar alignment to `on_the_money/css/schema` (`@layer schema`) and drops the previously required `overrides.minimatch` workaround following upstream ESLint 10 dependency updates. Core JS runtime size is unchanged (`14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped).

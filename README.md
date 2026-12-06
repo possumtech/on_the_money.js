@@ -58,18 +58,32 @@ The lint stack bans class selectors, so an OTM site rides on a **classless subst
 3. Exposes its design tokens as CSS custom properties (`--otm-*`), so `style.css` themes by variable override.
 4. Hooks theme switching on a data attribute (`[data-theme="dark"]` / `[data-theme="light"]`), so `the("theme", ...)` switches it.
 
-`on_the_money` ships a distilled, zero-class, modern-CSS foundation derived from [Pico Classless](https://picocss.com) (MIT) plus all 20 Pico color schemes as CSS subpath exports (0 bytes to the JS core bundle):
+`on_the_money` ships a distilled, zero-class, modern-CSS foundation (`on_the_money/css/schema`, derived from [Pico Classless](https://picocss.com), MIT) plus **16 dual-polarity `light-dark()` schemes** as CSS subpath exports (0 bytes to the JS core bundle, every pair automatically verified against WCAG AA `>= 4.5:1` in both polarities):
 
 ```css
-/* Default: classless schema + azure scheme */
+/* Default: classless schema + azure accent scheme */
 @import "on_the_money/css";
 
-/* Or pick any of the 20 Pico schemes explicitly */
+/* Pick a neutral-surface accent scheme */
 @import "on_the_money/css/schema";
-@import "on_the_money/css/schemes/jade";
+@import "on_the_money/css/schemes/green";
+
+/* Or a full-palette dual-polarity community scheme */
+@import "on_the_money/css/schema";
+@import "on_the_money/css/schemes/gruvbox";
 ```
 
-Available schemes: `amber`, `azure`, `blue`, `cyan`, `fuchsia`, `green`, `grey`, `indigo`, `jade`, `lime`, `orange`, `pink`, `pumpkin`, `purple`, `red`, `sand`, `slate`, `violet`, `yellow`, `zinc`. Any other contract-satisfying classless stylesheet remains swappable.
+- **Neutral-surface accent schemes (8):** `amber`, `azure`, `cyan`, `green`, `pink`, `purple`, `red`, `zinc` — override the 3 `--otm-primary*` tokens over crisp neutral light/dark surfaces (`#fff` / `#13171f`).
+- **Full-palette community schemes (8, MIT):** `catppuccin` (Latte / Mocha), `everforest` (Light / Dark), `flexoki` (Light / Dark), `gruvbox` (Light / Dark), `kanagawa` (Lotus / Wave), `nord` (Snow Storm / Polar Night), `rose-pine` (Dawn / Main), `tokyo-night` (Day / Night) — override all 23 irreducible `--otm-*` tokens using native `light-dark()`, tuned in OKLCH lightness where needed for strict WCAG AA compliance while leaving `schema.css`'s `oklch` `color-mix()` tokens derived automatically.
+- **Custom & generated schemes (`@layer scheme`):** wrap overrides in `@layer schema, scheme, structure, style, state; @layer scheme { :root { ... } }`. Canonical irreducible tokens:
+  - *Accent:* `--otm-primary`, `--otm-primary-background`, `--otm-primary-inverse`
+  - *Surfaces & ink:* `--otm-background-color`, `--otm-color`, `--otm-heading-color`, `--otm-muted-color`, `--otm-muted-border-color`, `--otm-card-background-color`, `--otm-card-sectioning-background-color`, `--otm-code-background-color`
+  - *Form controls:* `--otm-form-element-background-color`, `--otm-form-element-active-background-color`, `--otm-form-element-border-color`, `--otm-form-element-color`, `--otm-switch-background-color`
+  - *Semantics:* `--otm-mark-background-color`, `--otm-mark-color`, `--otm-ins-color`, `--otm-del-color`, `--otm-danger-inverse`, `--otm-invalid-color`, `--otm-valid-color`
+  - Do not duplicate derived tokens (`--otm-primary-hover*`, `--otm-primary-underline`, `--otm-primary-focus`, `--otm-text-selection-color`, `--otm-secondary*`, `--otm-danger`, `--otm-danger-background`, `--otm-danger-hover-background`, `--otm-danger-border`, `--otm-danger-focus`, `--otm-modal-overlay-background-color`, `--otm-table-row-stripped-background-color`).
+  - *External single-polarity themes:* every built-in scheme is dual-polarity `light-dark()` so `the("theme", "light" | "dark")` and scoped `[data-theme]` subtrees always work. If an external generator emits a single-polarity theme (e.g. dark-only), lock polarity across `:root, [data-theme="light"], [data-theme="dark"] { color-scheme: dark; }` inside `@layer scheme` and supply single values for all 23 irreducible tokens (including `--otm-danger-inverse`) — setting `color-scheme` on `:root` alone leaves `body[data-theme="light"]` in a split-brain state.
+
+Any other contract-satisfying classless stylesheet remains swappable.
 
 **Semantic button hierarchy & action tokens.** `schema.css` honors native HTML button types directly — zero custom presentational attributes (`data-tone`, `data-size`, etc. do not belong in HTML):
 - `<button>`, `<button type="submit">`, `<input type="submit">`, `[role="button"]` → **primary** (`--otm-primary-background` / `--otm-primary-inverse`).
@@ -89,7 +103,7 @@ Both this framework's conventions and its dictatorial Stylelint rules enforce a 
 ```
 on_the_money/css/
 ├── schema.css          # @layer schema    — classless semantic HTML + ARIA foundation
-└── schemes/<name>.css  # @layer scheme    — Pico color palette tokens (light & dark)
+└── schemes/<name>.css  # @layer scheme    — dual-polarity accent & full-palette tokens
 
 styles/ (app-authored)
 ├── structure.css       # @layer structure — layout scaffolding only: grid, flex, gap, landmarks
@@ -1084,7 +1098,7 @@ src/
 ├── css/
 │   ├── index.css           # default schema + azure scheme
 │   ├── schema.css          # @layer schema semantic HTML + ARIA substrate
-│   └── schemes/*.css       # 20 @layer scheme color palettes
+│   └── schemes/*.css       # 16 @layer scheme dual-polarity palettes (8 accent + 8 full)
 ├── live/                   # on_the_money/live (WebSocket + SSE battery)
 ├── clipboard/              # on_the_money/clipboard (copy affordance battery)
 ├── combobox/               # on_the_money/combobox (WAI-ARIA APG combobox battery)

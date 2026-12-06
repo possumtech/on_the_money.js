@@ -1,0 +1,34 @@
+/*!
+ * on_the_money.js — scheme: everforest (Light / Dark)
+ * Adapted from Everforest (MIT License, https://github.com/sainnhe/everforest).
+ * Lightness tuned in OKLCH where needed for WCAG AA (>= 4.5:1) contrast.
+ */
+@layer schema, scheme, structure, style, state;
+
+@layer scheme {
+	:root {
+		--otm-primary: light-dark(#5d6b00, #a7c080);
+		--otm-primary-background: light-dark(#647200, #a7c080);
+		--otm-primary-inverse: light-dark(#fff, #232a2e);
+		--otm-background-color: light-dark(#fdf6e3, #2d353b);
+		--otm-color: light-dark(#434e54, #d3c6aa);
+		--otm-heading-color: light-dark(#323c41, #e6dcc5);
+		--otm-muted-color: light-dark(#5b6b74, #acb9af);
+		--otm-muted-border-color: light-dark(#e0dcc7, #475258);
+		--otm-card-background-color: light-dark(#f4f0d9, #343f44);
+		--otm-card-sectioning-background-color: light-dark(#efebd4, #3d484d);
+		--otm-code-background-color: light-dark(#efebd4, #3d484d);
+		--otm-mark-background-color: light-dark(#f3e3b4, #4d4c43);
+		--otm-mark-color: light-dark(#323c41, #dbbc7f);
+		--otm-ins-color: light-dark(#5d6b00, #a7c080);
+		--otm-del-color: light-dark(#cd292f, #f58b8d);
+		--otm-danger-inverse: light-dark(#fff, #232a2e);
+		--otm-invalid-color: light-dark(#cd292f, #f58b8d);
+		--otm-valid-color: light-dark(#007b57, #83c092);
+		--otm-form-element-background-color: light-dark(#fffbef, #232a2e);
+		--otm-form-element-active-background-color: light-dark(#fff, #1e2326);
+		--otm-form-element-border-color: light-dark(#c5c9b2, #56635f);
+		--otm-form-element-color: light-dark(#434e54, #d3c6aa);
+		--otm-switch-background-color: light-dark(#bdc3af, #56635f);
+	}
+}
