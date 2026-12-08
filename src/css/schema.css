@@ -26,6 +26,8 @@
 		--otm-outline-width: 0.125rem;
 		--otm-transition: 0.18s ease;
 		--otm-container-max-width: 68rem;
+		/* Comfortable prose line length (WCAG 1.4.8 suggests <= 80 characters). */
+		--otm-measure: 70ch;
 		--otm-form-element-spacing-block: 0.625rem;
 		--otm-form-element-spacing-inline: 0.875rem;
 		--otm-table-cell-spacing-block: calc(var(--otm-spacing) * 0.75);
@@ -58,11 +60,8 @@
 			var(--otm-primary) 50%,
 			transparent
 		);
-		--otm-primary-focus: color-mix(
-			in oklch,
-			var(--otm-primary) 35%,
-			transparent
-		);
+		/* Opaque focus ring: --otm-primary already meets >= 4.5:1 on page/card. */
+		--otm-focus-ring-color: var(--otm-primary);
 		--otm-text-selection-color: color-mix(
 			in oklch,
 			var(--otm-primary) 24%,
@@ -99,9 +98,9 @@
 		);
 		--otm-form-element-background-color: light-dark(#fbfcfc, #1c212c);
 		--otm-form-element-active-background-color: light-dark(#fff, #181c25);
-		--otm-form-element-border-color: light-dark(#cfd5e2, #2d3545);
+		--otm-form-element-border-color: light-dark(#8b909d, #646d80);
 		--otm-form-element-color: light-dark(#23262c, #e6e9ef);
-		--otm-switch-background-color: light-dark(#bfc7d9, #333c4e);
+		--otm-switch-background-color: light-dark(#8990a1, #636e81);
 
 		/* Derived secondary & danger tokens (oklch color-mix — zero scheme duplication) */
 		--otm-secondary: var(--otm-form-element-color);
@@ -116,11 +115,6 @@
 			in oklch,
 			var(--otm-secondary-border) 75%,
 			var(--otm-color)
-		);
-		--otm-secondary-focus: color-mix(
-			in oklch,
-			var(--otm-muted-color) 35%,
-			transparent
 		);
 		--otm-danger: var(--otm-del-color);
 		--otm-danger-inverse: light-dark(#fff, #0f1114);
@@ -139,7 +133,19 @@
 			var(--otm-danger) 55%,
 			transparent
 		);
-		--otm-danger-focus: color-mix(in oklch, var(--otm-danger) 32%, transparent);
+	}
+
+	/* Lock page scroll behind modal dialogs without layout shift */
+	html:has(dialog:modal) {
+		overflow: hidden;
+		scrollbar-gutter: stable;
+	}
+
+	/* One opaque focus indicator for every focusable element. Outlines follow
+	   border-radius and survive forced-colors mode (box-shadows do not). */
+	:focus-visible {
+		outline: var(--otm-outline-width) solid var(--otm-focus-ring-color);
+		outline-offset: var(--otm-outline-width);
 	}
 
 	/* Explicit theme flip on :root, body via the("theme", ...), or any scoped subtree */
@@ -314,6 +320,11 @@
 		overflow-wrap: break-word;
 	}
 
+	/* Reading measure: cap prose line length (zero specificity, easy to override) */
+	:where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, blockquote, figcaption) {
+		max-inline-size: var(--otm-measure);
+	}
+
 	dt {
 		font-weight: 600;
 		color: var(--otm-heading-color);
@@ -338,12 +349,6 @@
 		&:focus-visible {
 			color: var(--otm-primary-hover);
 			text-decoration-color: var(--otm-primary-hover);
-		}
-
-		&:focus-visible {
-			outline: var(--otm-outline-width) solid var(--otm-primary-focus);
-			outline-offset: 0.125rem;
-			border-radius: var(--otm-border-radius);
 		}
 	}
 
@@ -559,11 +564,6 @@
 			border-color: var(--otm-primary-hover-background);
 			color: var(--otm-primary-inverse);
 		}
-
-		&:focus-visible {
-			outline: none;
-			box-shadow: 0 0 0 var(--otm-outline-width) var(--otm-primary-focus);
-		}
 	}
 
 	/* Secondary buttons: non-submitting auxiliary HTML controls */
@@ -579,10 +579,6 @@
 			border-color: var(--otm-secondary-hover-border);
 			color: var(--otm-secondary);
 		}
-
-		&:focus-visible {
-			box-shadow: 0 0 0 var(--otm-outline-width) var(--otm-secondary-focus);
-		}
 	}
 
 	/* Quiet / outlined reset controls */
@@ -597,10 +593,6 @@
 			background-color: var(--otm-secondary-background);
 			border-color: var(--otm-muted-color);
 			color: var(--otm-color);
-		}
-
-		&:focus-visible {
-			box-shadow: 0 0 0 var(--otm-outline-width) var(--otm-secondary-focus);
 		}
 	}
 
@@ -668,10 +660,8 @@
 		}
 
 		&:focus {
-			outline: none;
 			background-color: var(--otm-form-element-active-background-color);
 			border-color: var(--otm-primary-background);
-			box-shadow: 0 0 0 var(--otm-outline-width) var(--otm-primary-focus);
 		}
 	}
 
@@ -691,9 +681,9 @@
 
 	input[type="checkbox"][role="switch"] {
 		appearance: none;
-		inline-size: 2.25rem;
-		block-size: 1.25rem;
-		border-radius: 1.25rem;
+		inline-size: 2.75rem;
+		block-size: 1.5rem;
+		border-radius: 1.5rem;
 		background-color: var(--otm-switch-background-color);
 		position: relative;
 		transition: background-color var(--otm-transition);
@@ -703,10 +693,10 @@
 			position: absolute;
 			inset-block-start: 0.125rem;
 			inset-inline-start: 0.125rem;
-			inline-size: 1rem;
-			block-size: 1rem;
+			inline-size: 1.25rem;
+			block-size: 1.25rem;
 			border-radius: 50%;
-			background-color: #fff;
+			background-color: var(--otm-background-color);
 			transition:
 				translate var(--otm-transition),
 				background-color var(--otm-transition);
@@ -716,8 +706,36 @@
 			background-color: var(--otm-primary-background);
 
 			&::before {
-				translate: 1rem 0;
+				translate: 1.25rem 0;
 				background-color: var(--otm-primary-inverse);
+			}
+		}
+	}
+
+	/* RTL: travel toward the inline end */
+	input[type="checkbox"][role="switch"]:checked:dir(rtl)::before {
+		translate: -1.25rem 0;
+	}
+
+	/* Windows High Contrast and other forced palettes repaint author
+	   backgrounds; redraw the custom switch with system colors. */
+	@media (forced-colors: active) {
+		input[type="checkbox"][role="switch"] {
+			forced-color-adjust: none;
+			border: var(--otm-border-width) solid CanvasText;
+			background-color: Canvas;
+
+			&::before {
+				background-color: CanvasText;
+			}
+
+			&:checked {
+				border-color: Highlight;
+				background-color: Highlight;
+
+				&::before {
+					background-color: HighlightText;
+				}
 			}
 		}
 	}
@@ -763,12 +781,10 @@
 		}
 	}
 
-	/* Modal (<dialog>) & native Popover API ([popover]) */
+	/* Modal (<dialog>) & native Popover API ([popover]) share a surface;
+	   only dialogs get card sizing — popovers are menus, tooltips, listboxes. */
 	dialog,
 	[popover] {
-		max-inline-size: min(36rem, calc(100vi - 2rem));
-		inline-size: 100%;
-		padding: var(--otm-spacing);
 		border: var(--otm-border-width) solid var(--otm-muted-border-color);
 		border-radius: var(--otm-border-radius);
 		background-color: var(--otm-card-background-color);
@@ -795,6 +811,12 @@
 		}
 	}
 
+	dialog {
+		max-inline-size: min(36rem, calc(100vi - 2rem));
+		inline-size: 100%;
+		padding: var(--otm-spacing);
+	}
+
 	dialog:has(> article) {
 		padding: 0;
 
@@ -805,38 +827,35 @@
 		}
 	}
 
-	/* ARIA & native interactive states (substrate contract clause 2) */
+	/* ARIA & native interactive states (substrate contract clause 2).
+	   Only invalid state is styled: aria-invalid="false" is the ARIA default
+	   ("no error detected"), not a claim that the value is correct. */
 	[aria-invalid="true"],
 	:user-invalid {
 		border-color: var(--otm-invalid-color);
 
 		&:focus {
 			border-color: var(--otm-invalid-color);
-			box-shadow: 0 0 0 var(--otm-outline-width)
-				color-mix(in oklch, var(--otm-invalid-color) 30%, transparent);
+		}
+
+		&:focus-visible {
+			outline-color: var(--otm-invalid-color);
 		}
 	}
 
-	[aria-invalid="false"] {
-		border-color: var(--otm-valid-color);
-
-		&:focus {
-			border-color: var(--otm-valid-color);
-			box-shadow: 0 0 0 var(--otm-outline-width)
-				color-mix(in oklch, var(--otm-valid-color) 30%, transparent);
-		}
-	}
-
+	/* Native disabled controls already block interaction; aria-disabled
+	   elements stay hoverable and focusable so they can explain why. */
 	[disabled],
 	[aria-disabled="true"] {
 		opacity: 0.5;
 		cursor: not-allowed;
-		pointer-events: none;
 	}
 
 	[aria-busy="true"] {
 		cursor: progress;
+	}
 
+	:where(button, [role="button"])[aria-busy="true"] {
 		&::before {
 			content: "";
 			display: inline-block;

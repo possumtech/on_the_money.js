@@ -1895,3 +1895,136 @@ test("schema.css contains wide tables in figure, clamps cell padding via cqi, an
 		codeSingleLine: true,
 	});
 });
+
+test("schema.css a11y defaults: opaque focus rings, honest states, popover sizing, measure, switch size, busy scope, and modal scroll lock", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.addStyleTag({ url: "/src/css/schema.css" });
+	await page.evaluate(() => {
+		document.body.innerHTML = `
+			<main>
+				<button id="first" type="submit">First</button>
+				<input id="name" type="text" aria-label="Name">
+				<input id="plain" type="text" aria-label="Plain">
+				<input id="not-invalid" type="text" aria-label="Checked" aria-invalid="false">
+				<input id="invalid" type="text" aria-label="Bad" aria-invalid="true">
+				<button id="soft-disabled" type="button" aria-disabled="true">Locked</button>
+				<button id="busy-button" type="submit" aria-busy="true">Saving</button>
+				<section id="busy-region" aria-busy="true"><p>Loading</p></section>
+				<input id="sw" type="checkbox" role="switch" aria-label="Toggle">
+				<p id="prose">${"Readable prose keeps lines comfortably short. ".repeat(12)}</p>
+				<div id="pop" popover="manual">Menu</div>
+				<dialog id="dlg"><article><p>Modal</p></article></dialog>
+			</main>
+		`;
+	});
+
+	await page.keyboard.press("Tab");
+	const buttonRing = await page.evaluate(() => {
+		const s = getComputedStyle(document.activeElement);
+		return {
+			id: document.activeElement.id,
+			style: s.outlineStyle,
+			width: s.outlineWidth,
+			color: s.outlineColor,
+			shadow: s.boxShadow,
+		};
+	});
+	await page.keyboard.press("Tab");
+	const inputRing = await page.evaluate(() => {
+		const s = getComputedStyle(document.activeElement);
+		return { id: document.activeElement.id, style: s.outlineStyle };
+	});
+	await page.locator("#invalid").focus();
+	const invalidRing = await page.evaluate(
+		() => getComputedStyle(document.activeElement).outlineColor,
+	);
+
+	const states = await page.evaluate(() => {
+		const style = (id, pseudo) =>
+			getComputedStyle(document.getElementById(id), pseudo);
+		const prose = document.getElementById("prose");
+		const pop = document.getElementById("pop");
+		const dlg = document.getElementById("dlg");
+		pop.showPopover();
+		const popoverWidth = pop.getBoundingClientRect().width;
+		pop.hidePopover();
+		dlg.showModal();
+		const dialogWidth = dlg.getBoundingClientRect().width;
+		const lockedOverflow = getComputedStyle(document.documentElement).overflowY;
+		dlg.close();
+		return {
+			notInvalidBorder: style("not-invalid").borderTopColor,
+			plainBorder: style("plain").borderTopColor,
+			softDisabledPointer: style("soft-disabled").pointerEvents,
+			softDisabledCursor: style("soft-disabled").cursor,
+			busyButtonSpinner: style("busy-button", "::before").content,
+			busyRegionSpinner: style("busy-region", "::before").content,
+			busyRegionCursor: style("busy-region").cursor,
+			switchHeight: document.getElementById("sw").getBoundingClientRect()
+				.height,
+			proseWidth: prose.getBoundingClientRect().width,
+			proseMax: Number.parseFloat(style("prose").maxWidth),
+			mainWidth: prose.parentElement.getBoundingClientRect().width,
+			popoverWidth,
+			dialogWidth,
+			lockedOverflow,
+			releasedOverflow: getComputedStyle(document.documentElement).overflowY,
+		};
+	});
+
+	expect(buttonRing).toEqual({
+		id: "first",
+		style: "solid",
+		width: "2px",
+		color: "rgb(1, 114, 173)",
+		shadow: "none",
+	});
+	expect(inputRing).toEqual({ id: "name", style: "solid" });
+	expect(invalidRing).toBe("rgb(197, 48, 48)");
+	expect(states.notInvalidBorder).toBe(states.plainBorder);
+	expect(states.softDisabledPointer).toBe("auto");
+	expect(states.softDisabledCursor).toBe("not-allowed");
+	expect(states.busyButtonSpinner).toBe('""');
+	expect(states.busyRegionSpinner).toBe("none");
+	expect(states.busyRegionCursor).toBe("progress");
+	expect(states.switchHeight).toBe(24);
+	expect(states.proseWidth).toBeLessThanOrEqual(states.proseMax + 0.5);
+	expect(states.proseMax).toBeLessThan(states.mainWidth);
+	expect(states.popoverWidth).toBeLessThan(200);
+	expect(states.dialogWidth).toBe(576);
+	expect(states.lockedOverflow).toBe("hidden");
+	expect(states.releasedOverflow).toBe("visible");
+});
+
+test("schema.css redraws the custom switch with system colors in forced-colors mode", async ({
+	page,
+}) => {
+	await page.emulateMedia({ forcedColors: "active" });
+	const supported = await page.evaluate(
+		() => matchMedia("(forced-colors: active)").matches,
+	);
+	test.skip(
+		!supported,
+		"forced-colors emulation is unavailable in this engine",
+	);
+	await page.addStyleTag({ url: "/src/css/schema.css" });
+	const result = await page.evaluate(() => {
+		document.body.innerHTML =
+			'<input id="sw" type="checkbox" role="switch" aria-label="Toggle">';
+		const sw = document.getElementById("sw");
+		const track = getComputedStyle(sw);
+		const thumb = getComputedStyle(sw, "::before");
+		return {
+			borderStyle: track.borderTopStyle,
+			borderWidth: track.borderTopWidth,
+			thumbDiffersFromTrack: thumb.backgroundColor !== track.backgroundColor,
+		};
+	});
+	expect(result).toEqual({
+		borderStyle: "solid",
+		borderWidth: "1px",
+		thumbDiffersFromTrack: true,
+	});
+});

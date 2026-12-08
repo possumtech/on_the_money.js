@@ -27,8 +27,8 @@
 		--otm-valid-color: light-dark(#137871, #3aa99f);
 		--otm-form-element-background-color: light-dark(#fffcf0, #1c1b1a);
 		--otm-form-element-active-background-color: light-dark(#fff, #100f0f);
-		--otm-form-element-border-color: light-dark(#cecdc3, #403e3c);
+		--otm-form-element-border-color: light-dark(#818077, #74726f);
 		--otm-form-element-color: light-dark(#100f0f, #cecdc3);
-		--otm-switch-background-color: light-dark(#b7b5ac, #575653);
+		--otm-switch-background-color: light-dark(#828078, #74726f);
 	}
 }

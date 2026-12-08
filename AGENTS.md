@@ -85,7 +85,8 @@ accent schemes + 8 MIT-licensed full-palette community schemes) as CSS subpath
 exports that the JS core bundle does not pay for. Every shipped scheme must
 preserve `the("theme", "light" | "dark")` switching (never emit bare
 `color-scheme:` locks inside built-in schemes) and pass automated WCAG AA
-(`>= 4.5:1`) contrast verification in both polarities without duplicating
+verification in both polarities — text `>= 4.5:1`, and component boundaries,
+switch tracks, and focus rings `>= 3:1` (1.4.11) — without duplicating
 `schema.css`'s derived `oklch` `color-mix()` tokens. Distro-specific or
 single-polarity novelty themes stay out of `on_the_money` and ride on the
 documented `--otm-*` token contract. Any contract-satisfying classless
