@@ -207,6 +207,11 @@ test("on_the_money/css ships schema, index, 8 neutral accent schemes, and 8 dual
 	assert.match(schemaCss, /button\[type="button"\]/);
 	assert.match(schemaCss, /button\[type="reset"\]/);
 	assert.match(schemaCss, /form > footer\s*\{/);
+	assert.match(schemaCss, /figure:has\(> table\)\s*\{/);
+	assert.match(schemaCss, /--otm-table-cell-spacing-inline:\s*clamp\(/);
+	assert.match(schemaCss, /2cqi/);
+	// Unconditional anywhere-wrapping collapses table column min-content widths.
+	assert.doesNotMatch(schemaCss, /overflow-wrap:\s*anywhere/);
 	assert.match(schemaCss, /--otm-secondary-background:/);
 	assert.match(schemaCss, /--otm-danger-background:/);
 	assert.match(schemaCss, /--otm-danger-inverse:/);
