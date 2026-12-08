@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Responsive semantic tables (`on_the_money/css/schema`):** `figure:has(> table)` now contains horizontal overflow (`max-inline-size: 100%; overflow-x: auto`); `th, td` padding moved to new `--otm-table-cell-spacing-block` / `--otm-table-cell-spacing-inline` tokens, with inline padding clamped between half and full `--otm-spacing` via `2cqi` so it tightens inside `container-type: inline-size` panes and on small viewports; cells wrap with `overflow-wrap: break-word`. Unconditional `overflow-wrap: anywhere` is intentionally excluded (it collapses column min-content widths under `table-layout: auto`). (#32)
+
 ## [0.19.0] — 2026-12-06
 
 This pre-1.0 minor release introduces 8 curated, MIT-licensed, dual-polarity `light-dark()` full-palette schemes (`catppuccin`, `everforest`, `flexoki`, `gruvbox`, `kanagawa`, `nord`, `rose-pine`, `tokyo-night`), trims the redundant Pico accent synonym schemes down to 8 crisp neutral-surface accents (`amber`, `azure`, `cyan`, `green`, `pink`, `purple`, `red`, `zinc`), enforces automated WCAG 2.1 AA (`>= 4.5:1`) contrast across all 16 schemes in both polarities (`918` assertions), and refines `schema.css` hover tinting and checked switch-thumb contrast. Core JS runtime size is unchanged (`14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped). Review the pre-1.0 removal of 12 accent synonym subpaths below when upgrading.

@@ -28,6 +28,14 @@
 		--otm-container-max-width: 68rem;
 		--otm-form-element-spacing-block: 0.625rem;
 		--otm-form-element-spacing-inline: 0.875rem;
+		--otm-table-cell-spacing-block: calc(var(--otm-spacing) * 0.75);
+		/* cqi tracks the nearest inline-size container (e.g. docked panes) and
+		   falls back to small-viewport units when none exists. */
+		--otm-table-cell-spacing-inline: clamp(
+			calc(var(--otm-spacing) * 0.5),
+			2cqi,
+			var(--otm-spacing)
+		);
 
 		/* Irreducible palette tokens (overridden by scheme.css or style.css) */
 		--otm-primary: light-dark(#0172ad, #01aaff);
@@ -487,6 +495,11 @@
 	}
 
 	/* Tables */
+	figure:has(> table) {
+		max-inline-size: 100%;
+		overflow-x: auto;
+	}
+
 	table {
 		inline-size: 100%;
 		border-collapse: collapse;
@@ -496,12 +509,13 @@
 
 	th,
 	td {
-		padding-block: calc(var(--otm-spacing) * 0.75);
-		padding-inline: var(--otm-spacing);
+		padding-block: var(--otm-table-cell-spacing-block);
+		padding-inline: var(--otm-table-cell-spacing-inline);
 		border-block-end: var(--otm-border-width) solid
 			var(--otm-muted-border-color);
 		text-align: start;
 		vertical-align: middle;
+		overflow-wrap: break-word;
 	}
 
 	thead th {

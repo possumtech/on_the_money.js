@@ -1829,3 +1829,69 @@ test("full-palette dual-polarity scheme switches surfaces, ink, secondary button
 		},
 	});
 });
+
+test("schema.css contains wide tables in figure, clamps cell padding via cqi, and keeps short code cells intact", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.addStyleTag({ url: "/src/css/schema.css" });
+	await page.addStyleTag({
+		content: `
+			@layer structure {
+				#pane { container-type: inline-size; inline-size: 360px; }
+				#wide th { white-space: nowrap; }
+			}
+		`,
+	});
+	const result = await page.evaluate(() => {
+		const cols = Array.from(
+			{ length: 8 },
+			(_, i) => `<th>Column heading ${i}</th>`,
+		).join("");
+		document.body.innerHTML = `
+			<main>
+				<table id="desktop"><tbody><tr><td id="desktop-cell">Desktop</td></tr></tbody></table>
+				<figure id="image-figure"><img alt="" width="10" height="10"></figure>
+				<div id="pane">
+					<figure id="table-figure" tabindex="0">
+						<table id="wide"><thead><tr>${cols}</tr></thead></table>
+					</figure>
+					<table id="api">
+						<tbody>
+							<tr>
+								<td id="method"><code id="method-code">GET</code></td>
+								<td id="prose">Returns the paginated collection of workspace sessions sorted by most recent activity.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</main>
+		`;
+		const style = (id) => getComputedStyle(document.getElementById(id));
+		const tableFigure = document.getElementById("table-figure");
+		const pane = document.getElementById("pane");
+		return {
+			desktopPadding: style("desktop-cell").paddingLeft,
+			paneCellPadding: style("method").paddingLeft,
+			cellWrap: style("method").overflowWrap,
+			tableFigureOverflowX: style("table-figure").overflowX,
+			imageFigureOverflowX: style("image-figure").overflowX,
+			figureContained:
+				tableFigure.getBoundingClientRect().width <=
+				pane.getBoundingClientRect().width + 0.5,
+			figureScrolls: tableFigure.scrollWidth > tableFigure.clientWidth,
+			codeSingleLine:
+				document.getElementById("method-code").getClientRects().length === 1,
+		};
+	});
+	expect(result).toEqual({
+		desktopPadding: "16px",
+		paneCellPadding: "8px",
+		cellWrap: "break-word",
+		tableFigureOverflowX: "auto",
+		imageFigureOverflowX: "visible",
+		figureContained: true,
+		figureScrolls: true,
+		codeSingleLine: true,
+	});
+});
