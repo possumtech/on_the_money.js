@@ -63,7 +63,7 @@ const DERIVED_TOKENS = [
 	"--otm-primary-hover",
 	"--otm-primary-hover-background",
 	"--otm-primary-underline",
-	"--otm-primary-focus",
+	"--otm-focus-ring-color",
 	"--otm-text-selection-color",
 	"--otm-table-row-stripped-background-color",
 	"--otm-modal-overlay-background-color",
@@ -72,12 +72,10 @@ const DERIVED_TOKENS = [
 	"--otm-secondary-border",
 	"--otm-secondary-hover-background",
 	"--otm-secondary-hover-border",
-	"--otm-secondary-focus",
 	"--otm-danger",
 	"--otm-danger-background",
 	"--otm-danger-hover-background",
 	"--otm-danger-border",
-	"--otm-danger-focus",
 ];
 
 const parseLightDarkTokens = (css) => {
@@ -178,6 +176,43 @@ const assertWcagAA = (label, tokens) => {
 			`${label}: ${desc} (${fg} on ${bg}) contrast ${ratio.toFixed(2)}:1 < 4.5:1 WCAG AA`,
 		);
 	}
+	assertNonText(label, tokens);
+};
+
+// WCAG 1.4.11: component boundaries and state indicators need >= 3:1.
+// The focus ring is --otm-focus-ring-color, derived from --otm-primary.
+const assertNonText = (label, tokens) => {
+	const surfaces = [
+		"--otm-background-color",
+		"--otm-card-background-color",
+		"--otm-card-sectioning-background-color",
+	];
+	const pairs = [
+		...[
+			...surfaces,
+			"--otm-form-element-background-color",
+			"--otm-form-element-active-background-color",
+		].map((bg) => ["input boundary", "--otm-form-element-border-color", bg]),
+		...surfaces.map((bg) => [
+			"switch track",
+			"--otm-switch-background-color",
+			bg,
+		]),
+		[
+			"unchecked switch thumb",
+			"--otm-background-color",
+			"--otm-switch-background-color",
+		],
+		...surfaces.map((bg) => ["focus ring", "--otm-primary", bg]),
+		...surfaces.map((bg) => ["invalid focus ring", "--otm-invalid-color", bg]),
+	];
+	for (const [desc, fgKey, bgKey] of pairs) {
+		const ratio = contrastRatio(tokens[fgKey], tokens[bgKey]);
+		assert.ok(
+			ratio >= 3,
+			`${label}: ${desc} (${tokens[fgKey]} vs ${tokens[bgKey]} ${bgKey}) contrast ${ratio.toFixed(2)}:1 < 3:1 WCAG 1.4.11`,
+		);
+	}
 };
 
 test("on_the_money/css ships schema, index, 8 neutral accent schemes, and 8 dual-polarity palette schemes", async () => {
@@ -212,6 +247,18 @@ test("on_the_money/css ships schema, index, 8 neutral accent schemes, and 8 dual
 	assert.match(schemaCss, /2cqi/);
 	// Unconditional anywhere-wrapping collapses table column min-content widths.
 	assert.doesNotMatch(schemaCss, /overflow-wrap:\s*anywhere/);
+	// #33: opaque focus rings, forced colors, honest state styling, measure.
+	assert.match(schemaCss, /:focus-visible\s*\{\s*outline:/);
+	assert.doesNotMatch(schemaCss, /outline:\s*none/);
+	assert.doesNotMatch(
+		schemaCss,
+		/box-shadow:\s*0 0 0 var\(--otm-outline-width\)/,
+	);
+	assert.match(schemaCss, /@media \(forced-colors: active\)/);
+	assert.doesNotMatch(schemaCss, /\[aria-invalid="false"\]/);
+	assert.doesNotMatch(schemaCss, /pointer-events:\s*none/);
+	assert.match(schemaCss, /--otm-measure:\s*70ch/);
+	assert.match(schemaCss, /html:has\(dialog:modal\)/);
 	assert.match(schemaCss, /--otm-secondary-background:/);
 	assert.match(schemaCss, /--otm-danger-background:/);
 	assert.match(schemaCss, /--otm-danger-inverse:/);

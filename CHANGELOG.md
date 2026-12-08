@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Reading measure (`--otm-measure: 70ch`):** headings and prose (`p`, `li`, `dt`, `dd`, `blockquote`, `figcaption`) cap their line length via zero-specificity `:where()`. (#33)
+- **Forced-colors support:** the custom `role="switch"` is redrawn with system colors under `@media (forced-colors: active)`. (#33)
+- **Modal scroll lock:** `html:has(dialog:modal)` hides page overflow with a stable scrollbar gutter. (#33)
+
+### Fixed
+
+- **WCAG 1.4.11 non-text contrast:** `--otm-form-element-border-color` and `--otm-switch-background-color` re-tuned (OKLCH lightness only) to `>= 3:1` against page, card, and input surfaces in `schema.css` and all 8 full-palette schemes (they measured `~1.5:1`); the unchecked switch thumb now uses `--otm-background-color` so it also clears `3:1` on the track. Substrate tests now enforce 3:1 non-text pairs across all 16 schemes in both polarities. (#33)
+- **Opaque focus indicators:** replaced translucent box-shadow rings (`~1.6–1.9:1`, invisible in Windows High Contrast) with one `:focus-visible` outline in the new derived `--otm-focus-ring-color` (from `--otm-primary`); invalid fields use `--otm-invalid-color`. (#33)
+- **Disabled controls:** removed `pointer-events: none`, which made `cursor: not-allowed` unreachable and defeated `aria-disabled` hover/focus explanations. (#33)
+- **Popover sizing:** `[popover]` now gets surface styling only; card width and padding apply to `<dialog>` alone (menus, tooltips, and combobox listboxes size to content). (#33)
+- **Busy spinner scope:** the `aria-busy` spinner now appears only on buttons; busy regions keep `cursor: progress`. (#33)
+
+### Changed
+
+- **Switch size:** grown from 20px to 24px tall (WCAG 2.5.8 target size), with RTL-aware thumb travel. (#33)
+- **README combobox example:** the active option now uses `--otm-primary-background` / `--otm-primary-inverse` instead of a translucent tint. (#33)
+
+### Removed
+
+- **Breaking (pre-1.0) — `[aria-invalid="false"]` styling:** fields marked "no error detected" are no longer painted green; only invalid state is styled. `--otm-valid-color` remains for app-chosen success messaging. (#33)
+- **Breaking (pre-1.0) — translucent focus tokens:** removed `--otm-primary-focus`, `--otm-secondary-focus`, and `--otm-danger-focus` in favor of `--otm-focus-ring-color`. (#33)
+
 ## [0.20.0] — 2026-12-08
 
 This pre-1.0 minor release makes `on_the_money/css/schema` tables degrade gracefully in narrow containers: `<figure><table>` overflow containment, container-query-aware (`cqi`) cell padding tokens, and safe cell wrapping. Core JS runtime size is unchanged (`14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped).
