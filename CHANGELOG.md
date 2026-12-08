@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.21.0] — 2026-12-08
+
+This pre-1.0 minor release brings `on_the_money/css/schema` in line with WCAG 2.2 AA beyond text contrast: input boundaries and switch tracks now reach `3:1` non-text contrast in all 16 schemes, focus is one opaque outline that survives Windows High Contrast, only invalid input is styled, disabled and popover defaults are corrected, and prose gains a `70ch` reading measure. Core JS runtime size is unchanged (`14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped). Review the removed `[aria-invalid="false"]` styling and translucent focus tokens below when upgrading.
+
 ### Added
 
 - **Reading measure (`--otm-measure: 70ch`):** headings and prose (`p`, `li`, `dt`, `dd`, `blockquote`, `figcaption`) cap their line length via zero-specificity `:where()`. (#33)
