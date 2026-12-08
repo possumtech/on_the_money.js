@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.20.0] — 2026-12-08
+
+This pre-1.0 minor release makes `on_the_money/css/schema` tables degrade gracefully in narrow containers: `<figure><table>` overflow containment, container-query-aware (`cqi`) cell padding tokens, and safe cell wrapping. Core JS runtime size is unchanged (`14.4 KB` minified / `5.5 KiB` (`5,620 B`) gzipped).
+
 ### Added
 
 - **Responsive semantic tables (`on_the_money/css/schema`):** `figure:has(> table)` now contains horizontal overflow (`max-inline-size: 100%; overflow-x: auto`); `th, td` padding moved to new `--otm-table-cell-spacing-block` / `--otm-table-cell-spacing-inline` tokens, with inline padding clamped between half and full `--otm-spacing` via `2cqi` so it tightens inside `container-type: inline-size` panes and on small viewports; cells wrap with `overflow-wrap: break-word`. Unconditional `overflow-wrap: anywhere` is intentionally excluded (it collapses column min-content widths under `table-layout: auto`). (#32)
