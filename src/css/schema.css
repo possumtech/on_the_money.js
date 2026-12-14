@@ -914,10 +914,6 @@
 		}
 	}
 
-	[hidden] {
-		display: none;
-	}
-
 	@keyframes otm-spin {
 		to {
 			rotate: 1turn;
@@ -933,5 +929,14 @@
 			transition-duration: 0.01ms;
 			scroll-behavior: auto;
 		}
+	}
+}
+
+/* Native HTML [hidden] lives in @layer state so it stays authoritative over
+   author @layer structure and @layer style display rules (flex/grid) without
+   !important, while preserving hidden="until-found" find-in-page semantics. */
+@layer state {
+	[hidden]:not([hidden="until-found"]) {
+		display: none;
 	}
 }

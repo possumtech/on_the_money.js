@@ -267,6 +267,10 @@ test("on_the_money/css ships schema, index, 8 neutral accent schemes, and 8 dual
 		/select:not\(\[multiple\],\s*\[size\]:not\(\[size="1"\]\)\)/,
 	);
 	assert.match(schemaCss, /html:has\(dialog:modal\)/);
+	assert.match(
+		schemaCss,
+		/@layer\s+state\s*\{\s*\[hidden\]:not\(\[hidden="until-found"\]\)\s*\{\s*display:\s*none;/,
+	);
 	assert.match(schemaCss, /--otm-secondary-background:/);
 	assert.match(schemaCss, /--otm-danger-background:/);
 	assert.match(schemaCss, /--otm-danger-inverse:/);

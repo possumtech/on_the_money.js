@@ -32,6 +32,12 @@ test("the(key): rejects non-kebab-case state keys at runtime", async (_t) => {
 		() => The.boot({ persistKeys: ["myTheme"] }),
 		/canonical kebab-case/,
 	);
+	assert.throws(() => The.the("slot", "toolbar"), /reserved for static/);
+	assert.throws(() => The.the(el, { slot: "actions" }), /reserved for static/);
+	await assert.rejects(
+		() => The.boot({ persistKeys: ["slot"] }),
+		/reserved for static/,
+	);
 });
 
 test("the(key): canonical single-word and kebab-case keys pass through", (_t) => {

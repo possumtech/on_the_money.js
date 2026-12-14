@@ -171,6 +171,13 @@ const STATIC_ARIA_ATTRS = new Set([
 	"aria-autocomplete",
 ]);
 
+const STATIC_DATA_ATTRS = new Set([
+	"data-slot",
+	"data-action",
+	"data-otm-scope",
+	"data-i18n",
+]);
+
 const NATIVE_STATE_ATTRS = new Set([
 	"open",
 	"hidden",
@@ -220,7 +227,7 @@ const detectLayer = (from) => {
 };
 
 const isStateAttr = (name) =>
-	name.startsWith("data-") ||
+	(name.startsWith("data-") && !STATIC_DATA_ATTRS.has(name)) ||
 	(name.startsWith("aria-") && !STATIC_ARIA_ATTRS.has(name));
 
 const insideKeyframes = (node) => {

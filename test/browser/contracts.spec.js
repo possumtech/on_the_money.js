@@ -1901,6 +1901,14 @@ test("schema.css a11y defaults: opaque focus rings, honest states, popover sizin
 }) => {
 	await page.setViewportSize({ width: 1280, height: 720 });
 	await page.addStyleTag({ url: "/src/css/schema.css" });
+	await page.addStyleTag({
+		content: `
+			@layer structure {
+				#hidden-flex { display: flex; gap: 1rem; }
+				#until-found-flex { display: flex; }
+			}
+		`,
+	});
 	await page.evaluate(() => {
 		document.body.innerHTML = `
 			<main>
@@ -1927,6 +1935,8 @@ test("schema.css a11y defaults: opaque focus rings, honest states, popover sizin
 				<select id="rtl-select" dir="rtl" aria-label="RTL"><option>ألف</option></select>
 				<select id="multi-select" multiple aria-label="Multi"><option>Alpha</option></select>
 				<select id="listbox-select" size="3" aria-label="Listbox"><option>Alpha</option></select>
+				<div id="hidden-flex" hidden><span>Should stay hidden despite @layer structure flex</span></div>
+				<div id="until-found-flex" hidden="until-found"><span>Findable block</span></div>
 				<div id="pop" popover="manual">Menu</div>
 				<dialog id="dlg"><article><p>Modal</p></article></dialog>
 			</main>
@@ -1992,6 +2002,8 @@ test("schema.css a11y defaults: opaque focus rings, honest states, popover sizin
 			rtlSelectPadRight: style("rtl-select").paddingRight,
 			multiSelectPadEnd: style("multi-select").paddingRight,
 			listboxSelectPadEnd: style("listbox-select").paddingRight,
+			hiddenFlexDisplay: style("hidden-flex").display,
+			untilFoundDisplay: style("until-found-flex").display,
 			mainWidth: prose.parentElement.getBoundingClientRect().width,
 			popoverWidth,
 			dialogWidth,
@@ -2031,6 +2043,8 @@ test("schema.css a11y defaults: opaque focus rings, honest states, popover sizin
 	expect(states.rtlSelectPadRight).toBe("14px");
 	expect(states.multiSelectPadEnd).toBe("14px");
 	expect(states.listboxSelectPadEnd).toBe("14px");
+	expect(states.hiddenFlexDisplay).toBe("none");
+	expect(states.untilFoundDisplay).toBe("flex");
 	expect(states.popoverWidth).toBeLessThan(200);
 	expect(states.dialogWidth).toBe(576);
 	expect(states.lockedOverflow).toBe("hidden");

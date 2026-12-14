@@ -65,6 +65,9 @@ test("layer-discipline: allows pure layout rules, static ARIA landmarks, and sub
 			section[aria-labelledby="hero-title"] { display: flex; }
 			input[role="combobox"][aria-autocomplete="list"] { inline-size: 100%; }
 			[role="listbox"][aria-controls="items"] { position: relative; }
+			[data-otm-scope] > [data-slot="toolbar"] { display: flex; gap: 0.5rem; }
+			button[data-action="delete"] { margin-inline-start: auto; }
+			[data-i18n="empty_hint"] { max-inline-size: 40ch; }
 		}
 		@layer structure.grid {
 			section { display: flex; }
@@ -202,6 +205,8 @@ test("layer-discipline: allows skin, custom properties, static ARIA landmarks, a
 			article { background: white; box-shadow: none; }
 			nav[aria-label="breadcrumb"] button { background: transparent; }
 			section[aria-describedby="lead"] { color: var(--otm-muted-color); }
+			[data-slot="badge"] { background: var(--otm-code-background-color); }
+			button[data-action="delete"] { color: var(--otm-danger); }
 			a {
 				color: var(--otm-primary);
 				&:hover,
@@ -313,6 +318,8 @@ test("layer-discipline: flags unconditional selectors including structural :has(
 			main { display: flex; }
 			main:has(> footer) { display: grid; }
 			nav[aria-label="Main"] { color: red; }
+			[data-slot="toolbar"] { display: flex; }
+			button[data-action="delete"] { color: red; }
 			article, [data-open="true"] { display: block; }
 		}`,
 		{
@@ -321,7 +328,7 @@ test("layer-discipline: flags unconditional selectors including structural :has(
 		},
 	);
 	const texts = results[0].warnings.map((w) => w.text);
-	assert.strictEqual(texts.length, 4);
+	assert.strictEqual(texts.length, 6);
 	assert.match(
 		texts[0],
 		/Unconditional selector "main" does not belong in state\.css/,
@@ -336,6 +343,14 @@ test("layer-discipline: flags unconditional selectors including structural :has(
 	);
 	assert.match(
 		texts[3],
+		/Unconditional selector "\[data-slot="toolbar"\]" does not belong in state\.css/,
+	);
+	assert.match(
+		texts[4],
+		/Unconditional selector "button\[data-action="delete"\]" does not belong in state\.css/,
+	);
+	assert.match(
+		texts[5],
 		/Unconditional selector "article, \[data-open="true"\]" does not belong in state\.css/,
 	);
 });

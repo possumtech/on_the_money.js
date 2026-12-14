@@ -31,6 +31,11 @@ export default class The {
 				`the(${JSON.stringify(key)}): state keys must be canonical kebab-case (e.g. "model-offline")`,
 			);
 		}
+		if (key === "slot") {
+			throw new TypeError(
+				'the("slot", ...): "slot" is reserved for static [data-slot] structural hooks',
+			);
+		}
 		return key;
 	}
 

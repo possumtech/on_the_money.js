@@ -130,6 +130,14 @@ test("kebab-state-keys", () => {
 				code: 'the("bad--key", "1");',
 				errors: [{ messageId: "notKebab" }],
 			},
+			{
+				code: 'the("slot", "toolbar");',
+				errors: [{ messageId: "reservedSlot" }],
+			},
+			{
+				code: 'the(el, { slot: "actions" });',
+				errors: [{ messageId: "reservedSlot" }],
+			},
 		],
 	});
 });

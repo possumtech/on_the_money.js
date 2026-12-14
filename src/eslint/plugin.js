@@ -407,12 +407,19 @@ const kebabStateKeys = {
 		messages: {
 			notKebab:
 				'State key "{{key}}" must be canonical kebab-case (e.g. "{{suggestion}}") so HTML, CSS, and JS share one greppable spelling.',
+			reservedSlot:
+				'State key "slot" is reserved for static [data-slot="..."] structural hooks in structure.css and style.css.',
 		},
 		schema: [],
 	},
 	create(context) {
 		const checkKey = (node, key) => {
-			if (typeof key !== "string" || KEBAB_KEY_RE.test(key)) return;
+			if (typeof key !== "string") return;
+			if (key === "slot") {
+				context.report({ node, messageId: "reservedSlot" });
+				return;
+			}
+			if (KEBAB_KEY_RE.test(key)) return;
 			context.report({
 				node,
 				messageId: "notKebab",
