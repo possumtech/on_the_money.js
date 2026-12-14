@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.22.0] — 2026-12-13
+
+This pre-1.0 minor release fixes HTML5 boolean `data-bind` projection (presence/absence + boolean-only `!key` negation), keeps native `[hidden]` authoritative in `@layer state`, sanctions static `[data-slot="..."]` and `[data-action="..."]` hooks in `structure.css` and `style.css`, refines `--otm-measure` prose scoping and single-select `<select>` dropdown indicator spacing in `on_the_money/css/schema`, and adds multi-path `otm-lint --check <path...>` scanning with partial fragment i18n dictionary inheritance. Core JS runtime settles at `15.1 KB` (`15,509 B`) minified / `5.8 KiB` (`5,966 B`) gzipped.
+
 ### Added
 
 - **Boolean `data-bind` negation (`attr:!key`) and `HTML-031`:** `data-bind` accepts a unary `!key` prefix strictly when targeting HTML5 boolean attributes (`data-bind="hidden:!editable disabled:!can-submit"`), counted by `HTML-104` and `HTML-106` and guarded at lint (`HTML-031`) and runtime against non-boolean attributes. (#35)
