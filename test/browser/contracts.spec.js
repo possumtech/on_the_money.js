@@ -1914,6 +1914,19 @@ test("schema.css a11y defaults: opaque focus rings, honest states, popover sizin
 				<section id="busy-region" aria-busy="true"><p>Loading</p></section>
 				<input id="sw" type="checkbox" role="switch" aria-label="Toggle">
 				<p id="prose">${"Readable prose keeps lines comfortably short. ".repeat(12)}</p>
+				<nav aria-label="Primary"><ul style="flex: 1"><li id="nav-item" style="flex: 1">Navigation item</li></ul></nav>
+				<ul id="entity-grid" style="display: grid; list-style: none; padding: 0">
+					<li id="entity-row">Entity row spanning container<p id="list-prose">${"Nested paragraph inside a list item still keeps readable prose measure. ".repeat(10)}</p></li>
+				</ul>
+				<dl id="fact-grid" style="display: grid">
+					<dt id="fact-term">Endpoint</dt>
+					<dd id="fact-val">https://example.possumtech.com/api/v1/workspaces</dd>
+				</dl>
+				<select id="single-select" aria-label="Single"><option>Alpha</option></select>
+				<select id="single-size1" size="1" aria-label="Size one"><option>Alpha</option></select>
+				<select id="rtl-select" dir="rtl" aria-label="RTL"><option>ألف</option></select>
+				<select id="multi-select" multiple aria-label="Multi"><option>Alpha</option></select>
+				<select id="listbox-select" size="3" aria-label="Listbox"><option>Alpha</option></select>
 				<div id="pop" popover="manual">Menu</div>
 				<dialog id="dlg"><article><p>Modal</p></article></dialog>
 			</main>
@@ -1966,6 +1979,19 @@ test("schema.css a11y defaults: opaque focus rings, honest states, popover sizin
 				.height,
 			proseWidth: prose.getBoundingClientRect().width,
 			proseMax: Number.parseFloat(style("prose").maxWidth),
+			listProseMax: Number.parseFloat(style("list-prose").maxWidth),
+			navItemMax: style("nav-item").maxWidth,
+			entityRowMax: style("entity-row").maxWidth,
+			factTermMax: style("fact-term").maxWidth,
+			factValMax: style("fact-val").maxWidth,
+			singleSelectAppearance: style("single-select").appearance,
+			singleSelectPadEnd: style("single-select").paddingRight,
+			singleSelectPadStart: style("single-select").paddingLeft,
+			size1Appearance: style("single-size1").appearance,
+			rtlSelectPadLeft: style("rtl-select").paddingLeft,
+			rtlSelectPadRight: style("rtl-select").paddingRight,
+			multiSelectPadEnd: style("multi-select").paddingRight,
+			listboxSelectPadEnd: style("listbox-select").paddingRight,
 			mainWidth: prose.parentElement.getBoundingClientRect().width,
 			popoverWidth,
 			dialogWidth,
@@ -1992,6 +2018,19 @@ test("schema.css a11y defaults: opaque focus rings, honest states, popover sizin
 	expect(states.switchHeight).toBe(24);
 	expect(states.proseWidth).toBeLessThanOrEqual(states.proseMax + 0.5);
 	expect(states.proseMax).toBeLessThan(states.mainWidth);
+	expect(states.listProseMax).toBe(states.proseMax);
+	expect(states.navItemMax).toBe("none");
+	expect(states.entityRowMax).toBe("none");
+	expect(states.factTermMax).toBe("none");
+	expect(states.factValMax).toBe("none");
+	expect(states.singleSelectAppearance).toBe("none");
+	expect(states.size1Appearance).toBe("none");
+	expect(states.singleSelectPadEnd).toBe("38px");
+	expect(states.singleSelectPadStart).toBe("14px");
+	expect(states.rtlSelectPadLeft).toBe("38px");
+	expect(states.rtlSelectPadRight).toBe("14px");
+	expect(states.multiSelectPadEnd).toBe("14px");
+	expect(states.listboxSelectPadEnd).toBe("14px");
 	expect(states.popoverWidth).toBeLessThan(200);
 	expect(states.dialogWidth).toBe(576);
 	expect(states.lockedOverflow).toBe("hidden");
@@ -2012,19 +2051,24 @@ test("schema.css redraws the custom switch with system colors in forced-colors m
 	await page.addStyleTag({ url: "/src/css/schema.css" });
 	const result = await page.evaluate(() => {
 		document.body.innerHTML =
-			'<input id="sw" type="checkbox" role="switch" aria-label="Toggle">';
+			'<input id="sw" type="checkbox" role="switch" aria-label="Toggle"><select id="sel" aria-label="Choice"><option>One</option></select>';
 		const sw = document.getElementById("sw");
+		const sel = getComputedStyle(document.getElementById("sel"));
 		const track = getComputedStyle(sw);
 		const thumb = getComputedStyle(sw, "::before");
 		return {
 			borderStyle: track.borderTopStyle,
 			borderWidth: track.borderTopWidth,
 			thumbDiffersFromTrack: thumb.backgroundColor !== track.backgroundColor,
+			selectBgImage: sel.backgroundImage,
+			selectPadEnd: sel.paddingRight,
 		};
 	});
 	expect(result).toEqual({
 		borderStyle: "solid",
 		borderWidth: "1px",
 		thumbDiffersFromTrack: true,
+		selectBgImage: "none",
+		selectPadEnd: "14px",
 	});
 });

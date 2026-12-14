@@ -258,6 +258,14 @@ test("on_the_money/css ships schema, index, 8 neutral accent schemes, and 8 dual
 	assert.doesNotMatch(schemaCss, /\[aria-invalid="false"\]/);
 	assert.doesNotMatch(schemaCss, /pointer-events:\s*none/);
 	assert.match(schemaCss, /--otm-measure:\s*70ch/);
+	assert.match(
+		schemaCss,
+		/:where\(h1,\s*h2,\s*h3,\s*h4,\s*h5,\s*h6,\s*p,\s*blockquote,\s*figcaption\)/,
+	);
+	assert.match(
+		schemaCss,
+		/select:not\(\[multiple\],\s*\[size\]:not\(\[size="1"\]\)\)/,
+	);
 	assert.match(schemaCss, /html:has\(dialog:modal\)/);
 	assert.match(schemaCss, /--otm-secondary-background:/);
 	assert.match(schemaCss, /--otm-danger-background:/);
