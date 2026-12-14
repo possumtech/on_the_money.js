@@ -32,12 +32,13 @@ export default class Cli {
 					"public-root": { type: "string" },
 				},
 			});
-			if (positionals.length > 1)
-				throw new TypeError("--check accepts one directory");
-			if (values.check)
-				return await Cli.scan(positionals[0] ?? ".", {
+			if (values.check) {
+				const targets =
+					positionals.length > 1 ? positionals : (positionals[0] ?? ".");
+				return await Cli.scan(targets, {
 					publicRoot: values["public-root"],
 				});
+			}
 		} catch (e) {
 			console.error(`Error scanning: ${e.message}`);
 			return -1;
@@ -69,10 +70,17 @@ export default class Cli {
 	}
 
 	static async getFiles(dir, exts = [".html"]) {
-		const entries = await fs.readdir(dir, { withFileTypes: true });
+		const resolvedTarget = path.resolve(dir);
+		const stat = await fs.stat(resolvedTarget);
+		if (stat.isFile()) {
+			return exts.includes(path.extname(resolvedTarget))
+				? [resolvedTarget]
+				: [];
+		}
+		const entries = await fs.readdir(resolvedTarget, { withFileTypes: true });
 		const files = await Promise.all(
 			entries.map((res) => {
-				const resPath = path.resolve(dir, res.name);
+				const resPath = path.resolve(resolvedTarget, res.name);
 				if (res.isDirectory()) {
 					if (Cli.#excludeDirs.has(res.name) || res.name.startsWith("."))
 						return [];
@@ -95,15 +103,23 @@ export default class Cli {
 	}
 
 	static async scan(dir, options = {}) {
+		const targets = Array.isArray(dir) ? dir : [dir];
+		if (targets.length === 0) {
+			throw new TypeError("Cli.scan requires at least one path");
+		}
+		const targetRoots = [];
+		for (const target of targets) {
+			const abs = path.resolve(target);
+			const stat = await fs.stat(abs);
+			targetRoots.push(stat.isDirectory() ? abs : path.dirname(abs));
+		}
 		const hasExplicitPublicRoot = options.publicRoot !== undefined;
-		const publicRoot = options.publicRoot ?? dir;
-		const allFiles = await Cli.getFiles(dir, [
-			".html",
-			".ejs",
-			".js",
-			".json",
-			".css",
-		]);
+		const publicRoot = options.publicRoot ?? targetRoots[0];
+		const exts = [".html", ".ejs", ".js", ".json", ".css"];
+		const discovered = await Promise.all(
+			targets.map((target) => Cli.getFiles(target, exts)),
+		);
+		const allFiles = [...new Set(discovered.flat())];
 		// .ejs joins the markup universe for cross-file rules (reveal spans,
 		// slots, actions); per-file rules stay .html-only so template syntax
 		// is not interpreted as ordinary HTML by Linter.check.
@@ -127,9 +143,22 @@ export default class Cli {
 						`Cannot validate remote dictionary endpoint ${metaContent} in ${file}; use a local served path`,
 					);
 				}
-				const localesDir = metaContent.startsWith("/")
+				let localesDir = metaContent.startsWith("/")
 					? path.resolve(publicRoot, `.${metaContent}`)
 					: path.resolve(path.dirname(file), metaContent);
+				if (
+					metaContent.startsWith("/") &&
+					!hasExplicitPublicRoot &&
+					targetRoots.length > 1
+				) {
+					for (const root of targetRoots) {
+						const candidate = path.resolve(root, `.${metaContent}`);
+						if (await pathExists(candidate)) {
+							localesDir = candidate;
+							break;
+						}
+					}
+				}
 				try {
 					const entries = await fs.readdir(localesDir);
 					availableLocales = entries
@@ -199,10 +228,10 @@ export default class Cli {
 			}
 		}
 
-		// LLMS-001 / LLMS-002: validate llms.txt if present in scanned root or publicRoot.
+		// LLMS-001 / LLMS-002: validate llms.txt if present in scanned roots or publicRoot.
 		const llmsCandidates = [
 			...new Set([
-				path.resolve(dir, "llms.txt"),
+				...targetRoots.map((root) => path.resolve(root, "llms.txt")),
 				path.resolve(publicRoot, "llms.txt"),
 			]),
 		];

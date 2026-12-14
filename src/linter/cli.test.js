@@ -269,3 +269,30 @@ test("Repo root llms.txt passes LLMS-001 and all its relative links exist", asyn
 		await fs.access(path.resolve(root, link.target));
 	}
 });
+
+test("Cli.run: pools multiple directories and partial files into one cross-file check (#38)", async (t) => {
+	quiet(t);
+	const root = await fixture(t, {
+		"src/shells/index.html": `<!doctype html><html lang="en"><head><meta name="i18n" content="/locales" data-available="en"><title>App</title></head><body><main><button type="button" data-action="refresh" data-i18n="btn_refresh">Refresh</button><div id="rows"></div></main></body></html>`,
+		"src/templates/row.html": `<template id="row-tmpl"><article data-otm-scope><span data-text="label"></span><small data-error-key="stale">Stale</small></article></template>`,
+		"web/app.js": `import { $, on, the } from "on_the_money";\non("main", "click", '[data-action="refresh"]', () => { $.clone("#rows", "#row-tmpl"); the("row-error", "stale"); });`,
+		"web/state.css": `body[data-row-error="stale"] [data-error-key="stale"] { display: inline; }`,
+		"web/locales/en.json": '{"btn_refresh":"Refresh"}',
+		"test/unrelated.js": 'the("test-only-dead-key", "1");',
+	});
+
+	// Scanning web alone misses #row-tmpl and [data-action="refresh"] (orphan handler + missing reveal span)
+	const webOnly = await Cli.run(["--check", path.join(root, "web")]);
+	assert.ok(webOnly > 0);
+
+	// Scanning SSR shells + partial fragment file + web together passes with zero violations,
+	// without dragging in test/unrelated.js, and deduplicates overlapping paths.
+	const combined = await Cli.run([
+		"--check",
+		path.join(root, "src/shells"),
+		path.join(root, "src/templates/row.html"),
+		path.join(root, "web"),
+		path.join(root, "web"),
+	]);
+	assert.strictEqual(combined, 0);
+});
