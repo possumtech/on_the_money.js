@@ -131,10 +131,13 @@ export default class Cli {
 		let totalViolations = 0;
 
 		const htmlSources = [];
+		const dictsCache = new Map();
+		const declaredDocScopes = [];
 		for (const file of htmlPaths) {
 			const source = await fs.readFile(file, "utf-8");
+			const isFullDoc = Linter.isFullDocument(file, source);
 			let availableLocales = null;
-			const dicts = [];
+			let dicts = [];
 
 			const metaContent = Cli.#findI18nMeta(file, source);
 			if (metaContent) {
@@ -159,36 +162,50 @@ export default class Cli {
 						}
 					}
 				}
-				try {
-					const entries = await fs.readdir(localesDir);
-					availableLocales = entries
-						.filter((f) => f.endsWith(".json"))
-						.map((f) => f.replace(".json", ""));
-					for (const entry of entries) {
-						if (!entry.endsWith(".json")) continue;
-						const locale = entry.replace(".json", "");
-						try {
-							const raw = await fs.readFile(
-								path.join(localesDir, entry),
-								"utf-8",
-							);
-							dicts.push({
-								locale,
-								dict: Dictionary.validate(JSON.parse(raw)),
-							});
-						} catch (cause) {
-							throw new Error(
-								`Invalid dictionary ${path.join(localesDir, entry)}: ${cause.message}`,
-								{ cause },
-							);
+				if (dictsCache.has(localesDir)) {
+					const cached = dictsCache.get(localesDir);
+					availableLocales = cached.availableLocales;
+					dicts = cached.dicts;
+				} else {
+					const loadedDicts = [];
+					try {
+						const entries = await fs.readdir(localesDir);
+						availableLocales = entries
+							.filter((f) => f.endsWith(".json"))
+							.map((f) => f.replace(".json", ""));
+						for (const entry of entries) {
+							if (!entry.endsWith(".json")) continue;
+							const locale = entry.replace(".json", "");
+							try {
+								const raw = await fs.readFile(
+									path.join(localesDir, entry),
+									"utf-8",
+								);
+								loadedDicts.push({
+									locale,
+									dict: Dictionary.validate(JSON.parse(raw)),
+								});
+							} catch (cause) {
+								throw new Error(
+									`Invalid dictionary ${path.join(localesDir, entry)}: ${cause.message}`,
+									{ cause },
+								);
+							}
 						}
+					} catch (cause) {
+						throw new Error(
+							`Cannot validate dictionary directory ${localesDir} declared in ${file}: ${cause.message}`,
+							{ cause },
+						);
 					}
-				} catch (cause) {
-					throw new Error(
-						`Cannot validate dictionary directory ${localesDir} declared in ${file}: ${cause.message}`,
-						{ cause },
-					);
+					dicts = loadedDicts;
+					dictsCache.set(localesDir, { availableLocales, dicts });
 				}
+				declaredDocScopes.push({
+					docDir: path.dirname(file),
+					localesDir,
+					dicts,
+				});
 			}
 
 			const violations = Linter.check(file, source, availableLocales);
@@ -220,11 +237,40 @@ export default class Cli {
 				}
 			}
 
-			htmlSources.push({ file, source, dicts });
+			htmlSources.push({ file, source, dicts, isFullDoc });
 
 			if (violations.length > 0) {
 				totalViolations += violations.length;
 				Cli.report(file, violations);
+			}
+		}
+
+		// Partial .html/.ejs fragments lack <head><meta name="i18n">; inherit
+		// dictionaries from the nearest enclosing localized document directory,
+		// or from the scan's single shared dictionary set when unambiguous.
+		const singleSharedDicts =
+			dictsCache.size === 1 ? [...dictsCache.values()][0].dicts : null;
+		for (const entry of htmlSources) {
+			if (entry.isFullDoc || entry.dicts.length > 0) continue;
+			const enclosing = declaredDocScopes.filter((scope) => {
+				const rel = path.relative(scope.docDir, entry.file);
+				return Boolean(rel && !rel.startsWith("..") && !path.isAbsolute(rel));
+			});
+			if (enclosing.length > 0) {
+				const maxDepth = Math.max(
+					...enclosing.map((s) => s.docDir.split(path.sep).length),
+				);
+				const nearest = enclosing.filter(
+					(s) => s.docDir.split(path.sep).length === maxDepth,
+				);
+				const uniqueDirs = new Set(nearest.map((s) => s.localesDir));
+				if (uniqueDirs.size === 1) {
+					entry.dicts = nearest[0].dicts;
+					continue;
+				}
+			}
+			if (singleSharedDicts) {
+				entry.dicts = singleSharedDicts;
 			}
 		}
 

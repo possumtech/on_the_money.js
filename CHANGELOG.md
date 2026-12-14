@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Boolean `data-bind` negation (`attr:!key`) and `HTML-031`:** `data-bind` accepts a unary `!key` prefix strictly when targeting HTML5 boolean attributes (`data-bind="hidden:!editable disabled:!can-submit"`), counted by `HTML-104` and `HTML-106` and guarded at lint (`HTML-031`) and runtime against non-boolean attributes. (#35)
 - **Static `[data-slot="..."]` hooks in `structure.css` and `style.css`:** `otm/layer-discipline` now treats the closed non-state attribute set (`data-slot`, `data-action`, `data-otm-scope`, `data-i18n`) like static ARIA landmarks — valid in `@layer structure` and `@layer style` for repeatable `<template>` children and action skinning, and no longer accepted alone as fake state conditions in `@layer state`. `"slot"` is reserved against `the()` state writes at runtime and in `otm/kebab-state-keys`. (#36)
-- **Multi-path `otm-lint --check <path...>`:** `otm-lint` now pools one or more directories or HTML/EJS fragment paths into a unified, deduplicated cross-file scan so SSR shells, template partials, and browser modules/styles verify together. (#38)
+- **Multi-path `otm-lint --check <path...>` with partial i18n inheritance:** `otm-lint` now pools one or more directories or HTML/EJS fragment paths into a unified, deduplicated cross-file scan and inherits unambiguous document `<meta name="i18n">` dictionaries onto headless `.html`/`.ejs` partials for `HTML-102`/`HTML-103` (while leaving source-only full documents opted out) so SSR shells, template partials, and browser modules/styles verify together. (#38)
 
 ### Fixed
 

@@ -206,6 +206,22 @@ export default class Linter {
 		return violations;
 	}
 
+	static isFullDocument(file, source) {
+		const document = Markup.parse(file, source, {
+			sourceCodeLocationInfo: true,
+		});
+		let full = false;
+		Linter.#traverse(document, (node) => {
+			if (
+				(node.nodeName === "html" || node.nodeName === "#documentType") &&
+				node.sourceCodeLocation
+			) {
+				full = true;
+			}
+		});
+		return full;
+	}
+
 	static extractMarkdownAlternates(file, source) {
 		const document = Markup.parse(file, source, {
 			sourceCodeLocationInfo: true,
@@ -730,11 +746,24 @@ export default class Linter {
 				const foundIn = dicts.filter((d) => key in d.dict);
 				if (foundIn.length === 0) {
 					// The rendered source text is a valid final fallback, not a missing dictionary.
-					const text = (node) =>
-						node.nodeName === "#text"
-							? node.value
-							: (node.childNodes || []).map(text).join("");
+					const text = (n) =>
+						n.nodeName === "#text"
+							? n.value
+							: (n.childNodes || []).map(text).join("");
 					if (text(node).trim()) return;
+					if (
+						file.endsWith(".ejs") &&
+						node.sourceCodeLocation?.startTag &&
+						node.sourceCodeLocation?.endTag &&
+						source
+							.slice(
+								node.sourceCodeLocation.startTag.endOffset,
+								node.sourceCodeLocation.endTag.startOffset,
+							)
+							.trim()
+					) {
+						return;
+					}
 					Linter.#addViolation(
 						violations,
 						file,

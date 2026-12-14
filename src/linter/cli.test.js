@@ -296,3 +296,51 @@ test("Cli.run: pools multiple directories and partial files into one cross-file 
 	]);
 	assert.strictEqual(combined, 0);
 });
+
+test("Cli.scan: partial .html and .ejs fragments inherit unambiguous document i18n dictionaries for HTML-102/103 without affecting source-only documents (#38)", async (t) => {
+	const log = t.mock.method(console, "log", () => {});
+	t.mock.method(console, "error", () => {});
+	const root = await fixture(t, {
+		"src/shells/index.html": `<!doctype html><html lang="en"><head><meta name="i18n" content="/locales" data-available="en"><title>App</title></head><body><main><div id="rows"></div></main></body></html>`,
+		"src/shells/plain.html": `<!doctype html><html lang="en"><head><title>Plain</title></head><body><main><h1 data-i18n="source_only_empty"></h1></main></body></html>`,
+		"src/templates/settings.html": `<template id="row-tmpl" data-otm-dynamic><span data-i18n="missing_in_partial"></span><p data-i18n="greeting" data-i18n-wrong="1">Hello</p></template>`,
+		"src/templates/banner.ejs": `<p data-i18n="ejs_fallback"><%= fallbackText %></p><span data-i18n="ejs_missing"></span>`,
+		"web/locales/en.json": '{"greeting":"Hello {name}"}',
+	});
+
+	const count = await Cli.run([
+		"--check",
+		path.join(root, "src/shells"),
+		path.join(root, "src/templates"),
+		path.join(root, "web"),
+		"--public-root",
+		path.join(root, "web"),
+	]);
+	// Expect exactly 3 violations on the fragments:
+	// 1) HTML-102 on settings.html (missing_in_partial)
+	// 2) HTML-103 on settings.html (data-i18n-wrong vs {name})
+	// 3) HTML-102 on banner.ejs (ejs_missing; ejs_fallback has <%= ... %> source fallback)
+	// plain.html is a full document without <meta name="i18n"> and stays opted out.
+	assert.strictEqual(count, 3);
+	const output = log.mock.calls
+		.flatMap(({ arguments: args }) => args)
+		.join("\n");
+	assert.match(output, /\[HTML-102\].*missing_in_partial/);
+	assert.match(output, /\[HTML-103\].*data-i18n-wrong/);
+	assert.match(output, /\[HTML-102\].*ejs_missing/);
+	assert.doesNotMatch(output, /source_only_empty/);
+	assert.doesNotMatch(output, /ejs_fallback/);
+
+	// Multi-app scan: nested partial inherits its nearest enclosing app's locales,
+	// while an unowned top-level fragment does not guess across two distinct apps.
+	quiet(t);
+	const multi = await fixture(t, {
+		"app-a/index.html": localizedDocument("./locales"),
+		"app-a/locales/es.json": '{"t":"Hola","only_a":"Uno"}',
+		"app-a/partials/row.html": '<span data-i18n="missing_from_a"></span>',
+		"app-b/index.html": localizedDocument("./locales"),
+		"app-b/locales/es.json": '{"t":"Hola","missing_from_a":"En B"}',
+		"shared-orphan.html": '<span data-i18n="unowned_fragment"></span>',
+	});
+	assert.strictEqual(await Cli.run(["--check", multi]), 1);
+});
