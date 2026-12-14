@@ -2164,7 +2164,7 @@ test("data-bind projects HTML5 boolean attributes by presence/absence, syncs dir
 			fsAttr: null,
 			innerDisabled: false,
 			editHidden: false,
-			editDisplay: "inline-block",
+			editDisplay: "inline-flex",
 			editDisabled: false,
 			findableAttr: null,
 			cbChecked: true,

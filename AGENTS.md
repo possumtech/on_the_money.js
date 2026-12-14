@@ -36,12 +36,16 @@ are coordinated realizations of that contract.
   boundary; the framework adds no renderer or content store.
 - Attribute state is a public interface. State keys are canonical lowercase
   kebab-case (`^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`) across HTML, CSS, JS, and
-  storage — no silent camelCase/snake_case translation. Global and scoped
+  storage — no silent camelCase/snake_case translation — and `"slot"` is
+  reserved for static `[data-slot="..."]` structural hooks. Global and scoped
   state-key collisions are lint failures (`HTML-104` covers both `<template>`
   and `[data-otm-scope]`), and renaming a consumed `data-*` key is a contract
   change. Scoped `the(el, ...)` projection stops at nested `[data-otm-scope]`
   boundaries (uniformly across SSR and CSR); global `the(...)` remains
-  document-wide.
+  document-wide. In `data-bind`, HTML5 boolean attributes project by
+  presence/absence (preserving `hidden="until-found"` and live `.checked`,
+  `.selected`, and `.muted` properties) and admit a unary `!key` negation prefix
+  strictly on boolean targets (`HTML-031`), never an expression DSL.
 - `the(key, null)` deletes state. `undefined` is a contract violation. Global
   writes produce `data-*`; element-scoped ARIA mapping is the closed 4-key
   widget-state set (`expanded`, `selected`, `checked`, `disabled`). `hidden`
@@ -95,8 +99,13 @@ directly (including native `<button>` type hierarchy: primary `submit`/default,
 secondary `type="button"`, and quiet/outlined `type="reset"`) and exports
 `--otm-*` design tokens only — never add presentational `data-*` utility
 modifiers (such as `data-tone`, `data-size`, or `data-variant`) to the
-substrate. App-authored stylesheets split into `structure.css`, `style.css`,
-and `state.css`, enforced by `otm/layer-discipline` in Stylelint.
+substrate. Native `[hidden]:not([hidden="until-found"])` is declared in
+`@layer state` inside `schema.css` so author layout rules never un-hide native
+`hidden` elements. App-authored stylesheets split into `structure.css`,
+`style.css`, and `state.css`, enforced by `otm/layer-discipline` in Stylelint
+(which permits the closed static hook set `data-slot`, `data-action`,
+`data-otm-scope`, and `data-i18n` in `structure.css` and `style.css` without
+treating them as runtime state conditions in `state.css`).
 
 `otm-build` is feature-complete as a minimal, lossless, optional-`esbuild`
 wrapper for small zero-config MPAs. Do not add a dev server, HMR, config file,

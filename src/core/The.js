@@ -329,7 +329,12 @@ export default class The {
 			const rawAttr = pair.slice(0, i);
 			const attr = rawAttr.toLowerCase();
 			if (The.#BOOLEAN_ATTRS.has(attr)) {
-				if (!negated && attr === "hidden" && !removed && out === "until-found") {
+				if (
+					!negated &&
+					attr === "hidden" &&
+					!removed &&
+					out === "until-found"
+				) {
 					The.#projectAttribute(item, attr, "until-found");
 					continue;
 				}

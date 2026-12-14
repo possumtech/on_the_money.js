@@ -92,11 +92,12 @@ Any other contract-satisfying classless stylesheet remains swappable.
 - `<button type="reset">`, `<input type="reset">` → **quiet / outlined** (transparent fill, subtle border).
 - For domain-specific destructive actions (`button[data-action^="delete-"]`, `button[value="remove"]`) and custom button tiers, `schema.css` exports derived light/dark-safe tokens (`--otm-secondary`, `--otm-secondary-background`, `--otm-secondary-border`, `--otm-secondary-hover-background`, `--otm-secondary-hover-border`, and `--otm-danger`, `--otm-danger-inverse`, `--otm-danger-background`, `--otm-danger-hover-background`, `--otm-danger-border`). Compact row sizing belongs in contextual `structure.css` selectors (`td button`, `li > button`), not HTML modifier attributes.
 - **Focus, states, and reading measure:**
-  - Every focusable element gets one opaque `:focus-visible` outline in `--otm-focus-ring-color` (derived from `--otm-primary`, offset onto the surrounding surface). Outlines survive Windows High Contrast; the custom `role="switch"` is redrawn with system colors under `forced-colors: active`.
+  - Every focusable element gets one opaque `:focus-visible` outline in `--otm-focus-ring-color` (derived from `--otm-primary`, offset onto the surrounding surface). Outlines survive Windows High Contrast; the custom `role="switch"` and single-select `<select>` dropdown indicator restore system colors/chrome under `forced-colors: active`.
+  - Single-select `<select>` dropdowns reserve inline-end padding and draw a token-driven chevron (`:dir(rtl)`-aware) so custom borders and surfaces never crowd Chromium's fallback indicator; `<select multiple>` and multi-row `<select size>` listboxes keep standard inline padding.
   - Only invalid input is styled (`[aria-invalid="true"]`, `:user-invalid`). `aria-invalid="false"` is the ARIA default ("no error detected"), not a claim that the value is correct, so it stays visually neutral. `--otm-valid-color` remains available for success messages your app decides to show.
   - Disabled controls dim with `cursor: not-allowed`; `aria-disabled` elements stay hoverable and focusable so they can explain why they are unavailable. The busy spinner appears only on `button[aria-busy="true"]` / `[role="button"][aria-busy="true"]`.
-  - Headings and prose (`p`, `li`, `dt`, `dd`, `blockquote`, `figcaption`) cap at `--otm-measure` (`70ch`) via zero-specificity `:where()`. Override the token or the element in `@layer structure` for wider layouts.
-  - `<dialog>` gets card sizing; `[popover]` gets the surface only (menus, tooltips, and listboxes size to content). Open modal dialogs lock page scroll.
+  - Headings and prose blocks (`p`, `blockquote`, `figcaption`) cap at `--otm-measure` (`70ch`) via zero-specificity `:where()`. `li`, `dt`, and `dd` stay uncapped so navigation menus, card/entity lists, and `dl` fact grids span their container; paragraphs inside them still keep the measure.
+  - `<dialog>` gets card sizing; `[popover]` gets the surface only (menus, tooltips, and listboxes size to content). Open modal dialogs lock page scroll. Native `[hidden]:not([hidden="until-found"])` is declared in `@layer state` inside `schema.css` so author `display: flex | grid` rules in `@layer structure` never accidentally un-hide `el.hidden = true`.
 - **Responsive tables (`<figure><table>`):** wrap wide tables in `<figure>` (add `tabindex="0"` so keyboard users can scroll the region); `figure:has(> table)` contains horizontal overflow instead of blowing out narrow layouts. Cell inline padding (`--otm-table-cell-spacing-inline`) clamps between half and full `--otm-spacing` via `2cqi`, so it tightens inside any `container-type: inline-size` ancestor (such as a docked pane) and on small viewports. Cells wrap with `overflow-wrap: break-word`; the substrate deliberately avoids `overflow-wrap: anywhere`, which collapses a column's min-content width to one character under `table-layout: auto` — scope it in app CSS (paired with `table-layout: fixed`) where letter-level breaking is wanted.
 - **Form action bars (`form > footer`):** renders as a wrapping flex row aligned to the inline end (`justify-content: flex-end`, `align-items: center`, `gap: calc(var(--otm-spacing) * 0.5)`, `margin-block-start: var(--otm-spacing)`), staying inside card measure without inheriting `article > footer`'s negative inline bleed. Override per form in `@layer structure` (e.g. `justify-content: flex-start` for long single-column forms). For top-level `<dialog>` elements placed outside `<main>`, wrap dialog contents in `<article>` (styled via `dialog:has(> article)`) so `<footer>` does not expose a duplicate `contentinfo` landmark under HTML-AAM.
 
@@ -119,7 +120,7 @@ styles/ (app-authored)
 └── state.css           # @layer state     — the ONLY OTM-aware layer: [data-*] / [aria-*] rules
 ```
 
-Because cascade precedence follows `@layer schema, scheme, structure, style, state;`, there are zero specificity wars and zero `!important` hacks: `state.css` always beats `style.css` and `structure.css`. Each 5-S file wraps its rules in its own `@layer <name> { ... }` block (unlayered CSS beats every `@layer` in browsers). `otm/layer-discipline` enforces those `@layer` wrappers, rejects layout rules and DOM state selectors in `style.css` (while keeping ephemeral interaction pseudos like `:hover` and `:focus-visible` in `style.css`), rejects skin/state rules in `structure.css`, and rejects unconditional baseline rules in `state.css`. Keeping `state.css` isolated keeps the state vocabulary greppable and auditable by `otm-lint` (HTML-106/107) and the deletion test.
+Because cascade precedence follows `@layer schema, scheme, structure, style, state;`, there are zero specificity wars and zero `!important` hacks: `state.css` always beats `style.css` and `structure.css`. Each 5-S file wraps its rules in its own `@layer <name> { ... }` block (unlayered CSS beats every `@layer` in browsers). `otm/layer-discipline` enforces those `@layer` wrappers, rejects layout rules and DOM state selectors in `style.css` (while keeping ephemeral interaction pseudos like `:hover` and `:focus-visible` in `style.css`), rejects skin/state rules in `structure.css`, and rejects unconditional baseline rules in `state.css`. For repeatable `<template>` children where `#id` is invalid HTML and `.class` is banned, use semantic elements, static ARIA landmarks, or the closed static `data-*` hook set (`[data-slot="..."]`, `[data-action="..."]`, `[data-otm-scope]`, `[data-i18n="..."]`) in `structure.css` and `style.css` — these static hooks do not count as runtime state conditions in `state.css`, and `"slot"` is reserved against `the()` mutation. Keeping `state.css` isolated keeps the state vocabulary greppable and auditable by `otm-lint` (HTML-106/107) and the deletion test.
 
 ## Exports
 
@@ -185,7 +186,7 @@ Polymorphic on a single disambiguator: `args[0] instanceof Element`. Three call 
 | `the(el, key, null)` | Delete the scoped attribute, clear descendant mirrors. | `el` |
 | `the(el, { k: v, ... })` | Batch scoped write; `null` values delete. | `el` |
 
-- **Key naming.** State keys MUST be canonical lowercase kebab-case (`^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`) — e.g. `"theme"`, `"model-offline"`, `"post-url"`. There is no silent camelCase or snake_case conversion: one literal spelling holds across HTML (`data-model-offline`, `data-text="model-offline"`), CSS (`[data-model-offline]`), JS (`the("model-offline", "1")`, `the({ "model-offline": "1" })`), and `localStorage`. Non-kebab keys throw a `TypeError` at runtime and fail `otm/kebab-state-keys` in ESLint.
+- **Key naming.** State keys MUST be canonical lowercase kebab-case (`^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`) — e.g. `"theme"`, `"model-offline"`, `"post-url"`. `"slot"` is reserved for static `[data-slot="..."]` structural hooks. There is no silent camelCase or snake_case conversion: one literal spelling holds across HTML (`data-model-offline`, `data-text="model-offline"`), CSS (`[data-model-offline]`), JS (`the("model-offline", "1")`, `the({ "model-offline": "1" })`), and `localStorage`. Non-kebab or reserved keys throw a `TypeError` at runtime and fail `otm/kebab-state-keys` in ESLint.
 - **Projection is idempotent per target.** Every write visits its live bindings in one combined `[data-text],[data-bind]` scan, changing text or an attribute only when that target's current value differs from the normalized output. Equal `[data-text]` content retains its existing nodes and native selection; new or externally changed bindings still hydrate even when the owner's state is unchanged. Empty strings remain distinct from `null` deletion. Opted-in storage writes and their errors are unaffected. For high-frequency regions (streaming status bars, timers, counters on large transcripts), prefer **scoped** `the(containerEl, "status", val)` so DOM lookup stays $O(1)$ within that container rather than walking the full document.
 - **Persistence is opt-in.** Default behavior writes attributes only — nothing persists to `localStorage`. Declare `the.boot({ persistKeys: ["theme", "lang"] })` to opt specific keys in. The boot replay loads only those keys back. Common persistKeys for an i18n + theme app: `["theme", "lang"]`.
 - **Deletion is `null`.** `the(key, null)` removes the attribute, clears every `[data-text="key"]` mirror to empty, and removes the persisted `localStorage` entry if the key is in `persistKeys`. `undefined` still throws — a missing value is a bug, an explicit `null` is a delete.
@@ -208,20 +209,21 @@ Polymorphic on a single disambiguator: `args[0] instanceof Element`. Three call 
   the($("#workspace-card"), { name: "Core", url: "/workspaces/core" });
   // #session-card's name/url slots stay untouched.
   ```
-- **Attribute projection: `data-bind="attr:key"`.** The attribute-space sibling of `[data-text]` — state projects into plain attributes (`href`, `src`, `datetime`, `value`, `title`) declaratively. Space-separate multiple bindings; keys are kebab-case like every slot key; `the(el, { key: null })` removes the bound attribute.
+- **Attribute projection: `data-bind="attr:key"`.** The attribute-space sibling of `[data-text]` — state projects into plain attributes (`href`, `src`, `datetime`, `value`, `title`) and HTML5 boolean attributes (`hidden`, `disabled`, `readonly`, `required`, `open`, `checked`, `selected`, `inert`, etc.) declaratively. Space-separate multiple bindings; keys are kebab-case like every slot key; `the(el, { key: null })` removes the bound attribute. When targeting an HTML5 boolean attribute, projection is presence/absence (`false`, `"false"`, and `null` remove the attribute; truthy values set `""`; `"until-found"` is preserved on `hidden`; and live `.checked` / `.selected` / `.muted` properties stay synchronized) and supports a unary `!key` negation prefix (`data-bind="hidden:!editable disabled:!can-submit"`, validated by `HTML-031` and rejected on non-boolean attributes).
 
   ```html
   <template id="profile-card">
     <article data-item>
       <a data-text="name" data-bind="href:profile-url">@someone</a>
       <time data-text="joined" data-bind="datetime:joined-at">recently</time>
+      <button type="button" data-bind="hidden:!editable">Edit</button>
     </article>
   </template>
   ```
 
   ```javascript
   const card = $.clone("#cards", "#profile-card");
-  the(card, { name: "@alice", "profile-url": "/@alice", joined: "May 2026", "joined-at": "2026-05-01" });
+  the(card, { name: "@alice", "profile-url": "/@alice", joined: "May 2026", "joined-at": "2026-05-01", editable: true });
   ```
 
 - **Truly one-off attributes** still use `el.setAttribute(name, val)` directly, colocated with the write (Discipline #2). `data-bind` is for attributes that carry per-element *state-derived data* (every card's link); `setAttribute` is for structural one-offs. If you're writing the same `setAttribute` line in every clone loop, that's a `data-bind`.
@@ -943,7 +945,7 @@ export default [
 | --- | --- | --- |
 | `otm/prefer-on` | bundled in `on_the_money` | Ban `addEventListener`; require `on(parent, event, selector, handler)` or `on.target(target, event, handler, options?)`. |
 | `otm/flat-state` | bundled in `on_the_money` | Ban nested objects/arrays in `the()` calls. |
-| `otm/kebab-state-keys` | bundled in `on_the_money` | Require canonical lowercase kebab-case keys in `the()` and `the.boot({ persistKeys })`. |
+| `otm/kebab-state-keys` | bundled in `on_the_money` | Require canonical lowercase kebab-case keys in `the()` and `the.boot({ persistKeys })` (reserves `"slot"` for static `[data-slot]` hooks). |
 | `otm/prefer-submit` | bundled in `on_the_money` | Warn on `on(..., "click", "button", ...)` or `[type="submit"]` for form data (allows explicit `button[data-action]` and `button[type="button"]`). |
 | `otm/no-style-mutation` | bundled in `on_the_money` | Ban `el.style.* = ...`. |
 | `otm/no-server-dom` | bundled in `on_the_money` | Ban imports of `linkedom`, `jsdom`, `cheerio`, `parse5`, etc.; no out-of-browser OTM rendering. |
@@ -974,13 +976,15 @@ export default {
 | Rule | Source | Behavior |
 | --- | --- | --- |
 | `otm/prefer-attribute-selector` | bundled in `on_the_money` | Ban `.class` selectors; use `[data-state="..."]`. |
-| `otm/layer-discipline` | bundled in `on_the_money` | Enforce 5-S `@layer` wrappers and layer boundaries across `structure.css`, `style.css`, and `state.css` (plus `@layer` blocks and unlayered rules in layered stylesheets). |
+| `otm/layer-discipline` | bundled in `on_the_money` | Enforce 5-S `@layer` wrappers and layer boundaries across `structure.css`, `style.css`, and `state.css` (allowing static `[data-slot]` / `[data-action]` / `[data-otm-scope]` / `[data-i18n]` hooks in `structure.css` & `style.css` without treating them as state conditions in `state.css`). |
 | `declaration-no-important` | stylelint built-in | Ban `!important`. |
 
 ### 3. HTML / cross-file — `otm-lint`
 
 ```bash
 npx otm-lint --check ./src
+# Or pool SSR shells, template partials, and browser assets together:
+npx otm-lint --check ./views ./public --public-root ./public
 ```
 
 | Rule | Forbidden | Use instead |
@@ -994,6 +998,7 @@ npx otm-lint --check ./src
 | **HTML-028** | Multiple `<nav>` landmarks in one document without unique `aria-label` / `aria-labelledby` | Name each sibling `<nav>` with a distinct `aria-label` or `aria-labelledby` for assistive tech, browser agents, and classless CSS selectors. |
 | **HTML-029** | `<link rel="alternate" type="text/markdown">` without a non-empty `href` | Point `href` at the canonical Markdown representation. |
 | **HTML-030** | `role="combobox"` missing `aria-expanded`, `aria-controls` → `#id[role="listbox"]`, valid `aria-autocomplete`, listbox accessible name, or `popover="manual"` | Wire semantic WAI-ARIA APG combobox markup (`aria-controls` to a named `[role="listbox"]`, using `popover="manual"` if using Popover API), or mark the combobox `data-otm-dynamic`. |
+| **HTML-031** | Negated `data-bind` (`attr:!key`) targeting a non-boolean attribute or missing its key (`attr:!`) | Use `!key` negation strictly on HTML5 boolean attributes (`hidden`, `disabled`, `readonly`, `required`, `open`, `checked`, `selected`, `inert`, etc.) with a canonical state key. |
 | **HTML-101** | `<template id="X">` is never referenced by `$.clone(_, "#X")`, `$.cloneEach(_, "#X", ...)`, or `$.reconcile(_, "#X", ...)` | Either delete the orphan template or add the missing instantiation call. Catches dead-template drift after refactors. Detection is regex-based and matches the literal call shapes — dynamic IDs (`` `#${id}` ``), aliased calls, or templates instantiated through indirection are missed. Use `data-otm-dynamic` on the `<template>` to opt out. |
 | **HTML-102** | A key has neither source text nor an entry in any declared dictionary | Supply source fallback text, add the translation, or correct the key. Partial dictionaries are valid. |
 | **HTML-103** | `data-i18n-{var}` attr has no matching `{var}` placeholder in the dictionary template | The token is silently dropped at runtime. Either remove the unused attr or add `{var}` to the template. |

@@ -6,9 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Boolean `data-bind` negation (`attr:!key`) and `HTML-031`:** `data-bind` accepts a unary `!key` prefix strictly when targeting HTML5 boolean attributes (`data-bind="hidden:!editable disabled:!can-submit"`), counted by `HTML-104` and `HTML-106` and guarded at lint (`HTML-031`) and runtime against non-boolean attributes. (#35)
+- **Static `[data-slot="..."]` hooks in `structure.css` and `style.css`:** `otm/layer-discipline` now treats the closed non-state attribute set (`data-slot`, `data-action`, `data-otm-scope`, `data-i18n`) like static ARIA landmarks — valid in `@layer structure` and `@layer style` for repeatable `<template>` children and action skinning, and no longer accepted alone as fake state conditions in `@layer state`. `"slot"` is reserved against `the()` state writes at runtime and in `otm/kebab-state-keys`. (#36)
+- **Multi-path `otm-lint --check <path...>`:** `otm-lint` now pools one or more directories or HTML/EJS fragment paths into a unified, deduplicated cross-file scan so SSR shells, template partials, and browser modules/styles verify together. (#38)
+
+### Fixed
+
+- **HTML5 boolean attribute projection in `data-bind`:** boolean targets (`hidden`, `disabled`, `readonly`, `required`, `open`, `checked`, `selected`, `inert`, etc.) now project by presence/absence (`false`, `"false"`, and `null` remove the attribute; truthy values set `""`, `"until-found"` is preserved on `hidden`, and live `.checked`, `.selected`, and `.muted` properties stay synchronized) instead of writing truthy `disabled="false"` / `hidden="false"`. (#35)
+- **Authoritative `[hidden]` visibility in `@layer state`:** `on_the_money/css/schema` now declares `[hidden]:not([hidden="until-found"]) { display: none; }` inside `@layer state` so author `display: flex | grid` rules in `@layer structure` or `@layer style` no longer un-hide native `hidden` elements. (#36)
+- **Prose reading measure (`--otm-measure`) scope:** dropped `li`, `dt`, and `dd` from the default `70ch` cap in `schema.css` so navigation items, card/entity list rows, and `dl` grids span their container while headings, `p` (including paragraphs inside `li`/`dd`), `blockquote`, and `figcaption` retain `70ch`. (#34)
+- **Single-select `<select>` dropdown indicator spacing:** single-select dropdowns (`select:not([multiple], [size]:not([size="1"]))`) now reserve inline-end room, draw a token-driven dual-polarity chevron (`:dir(rtl)`-aware), and restore native chrome under `@media (forced-colors: active)`. (#37)
+
 ### Changed
 
-- **Upstream tooling:** bumped `@playwright/test` from `1.65.2` to `1.66.0` (dev-only; browser engine updates validated by the full Chromium/Firefox/WebKit contract suite). No runtime surface.
+- **Upstream tooling:** bumped `@playwright/test` to `1.66.0`, `@biomejs/biome` to `2.6.11`, and `eslint` to `10.17.0` with a refreshed transitive lockfile (dev-only; no runtime surface). (#39)
 
 ## [0.21.0] — 2026-12-08
 
