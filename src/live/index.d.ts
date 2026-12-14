@@ -23,8 +23,7 @@ export interface LiveChannel {
 }
 
 export type SseHeaders =
-	| HeadersInit
-	| ((signal: AbortSignal) => HeadersInit | Promise<HeadersInit>);
+	HeadersInit | ((signal: AbortSignal) => HeadersInit | Promise<HeadersInit>);
 
 export interface SseOptions {
 	types?: string[];

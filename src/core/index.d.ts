@@ -2,8 +2,7 @@ export type StateValue = string | number | boolean | null;
 export type State = Record<string, StateValue>;
 export type PluralCategory = "zero" | "one" | "two" | "few" | "many" | "other";
 export type DictionaryEntry =
-	| string
-	| ({ other: string } & Partial<Record<PluralCategory, string>>);
+	string | ({ other: string } & Partial<Record<PluralCategory, string>>);
 export type Dictionary = Record<string, DictionaryEntry>;
 
 export interface TranslationOptions {
