@@ -350,16 +350,54 @@ test("Linter.crossCheck: HTML-106 counts data-bind consumption", (_t) => {
 		htmlSources: [
 			{
 				file: "a.html",
-				source: '<a data-bind="href:profile-url" data-i18n="p">P</a>',
+				source:
+					'<a data-bind="href:profile-url" data-i18n="p">P</a><button type="button" data-bind="hidden:!editable">Edit</button>',
 				dicts: [],
 			},
 		],
-		jsSources: [{ file: "a.js", source: 'the("profile-url", "/@a");' }],
+		jsSources: [
+			{
+				file: "a.js",
+				source: 'the("profile-url", "/@a"); the("editable", true);',
+			},
+		],
 	});
 	assert.strictEqual(
 		violations.filter((v) => v.ruleId === "HTML-106").length,
 		0,
 	);
+});
+
+test("Linter.check & crossCheck: HTML-031 and HTML-104 validate negated boolean data-bind (!key)", (_t) => {
+	const ok = Linter.check(
+		"ok.html",
+		'<button type="button" data-bind="hidden:!editable disabled:!ready">Edit</button>',
+	);
+	assert.strictEqual(ok.filter((v) => v.ruleId === "HTML-031").length, 0);
+
+	const bad = Linter.check(
+		"bad.html",
+		'<a data-bind="href:!url aria-expanded:!open hidden:!">Bad</a>',
+	);
+	const html031 = bad.filter((v) => v.ruleId === "HTML-031");
+	assert.strictEqual(html031.length, 3);
+	assert.match(html031[0].message, /non-boolean attribute "href"/);
+	assert.match(html031[1].message, /non-boolean attribute "aria-expanded"/);
+	assert.match(html031[2].message, /Malformed negated data-bind "hidden:!"/);
+
+	const collisions = Linter.crossCheck({
+		htmlSources: [
+			{
+				file: "row.html",
+				source:
+					'<template id="r" data-otm-dynamic><button type="button" data-bind="hidden:!editable">Edit</button></template>',
+				dicts: [],
+			},
+		],
+		jsSources: [{ file: "app.js", source: 'the("editable", false);' }],
+	}).filter((v) => v.ruleId === "HTML-104");
+	assert.strictEqual(collisions.length, 1);
+	assert.match(collisions[0].message, /data-bind key "editable"/);
 });
 
 test("Linter.crossCheck: HTML-105 catches dead controls and orphan handlers", (_t) => {

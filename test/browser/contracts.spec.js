@@ -2086,3 +2086,88 @@ test("schema.css redraws the custom switch with system colors in forced-colors m
 		selectPadEnd: "14px",
 	});
 });
+
+test("data-bind projects HTML5 boolean attributes by presence/absence, syncs dirty form state, and supports !key negation", async ({
+	page,
+}) => {
+	await page.addStyleTag({ url: "/src/css/schema.css" });
+	const result = await page.evaluate(async () => {
+		const { the } = await import("/src/core/index.js");
+		document.body.innerHTML = `
+			<div id="row" data-otm-scope>
+				<fieldset id="fs" data-bind="disabled:busy">
+					<input id="inner-input" type="text" value="hello">
+				</fieldset>
+				<button id="edit-btn" type="button" data-bind="hidden:!editable disabled:!can-save">Edit</button>
+				<section id="findable" data-bind="hidden:panel-hidden">Find me</section>
+				<input id="dirty-cb" type="checkbox" data-bind="checked:done">
+			</div>
+		`;
+		const row = document.getElementById("row");
+		const fs = document.getElementById("fs");
+		const inner = document.getElementById("inner-input");
+		const edit = document.getElementById("edit-btn");
+		const findable = document.getElementById("findable");
+		const cb = document.getElementById("dirty-cb");
+
+		// User clicks checkbox directly (sets HTML5 dirty checkedness flag)
+		cb.click();
+
+		the(row, {
+			busy: true,
+			editable: false,
+			"can-save": false,
+			"panel-hidden": "until-found",
+			done: false,
+		});
+		const phase1 = {
+			fsAttr: fs.getAttribute("disabled"),
+			innerDisabled: inner.matches(":disabled"),
+			editHidden: edit.hidden,
+			editDisplay: getComputedStyle(edit).display,
+			editDisabled: edit.disabled,
+			findableAttr: findable.getAttribute("hidden"),
+			cbChecked: cb.checked,
+		};
+
+		the(row, {
+			busy: false,
+			editable: true,
+			"can-save": true,
+			"panel-hidden": false,
+			done: true,
+		});
+		const phase2 = {
+			fsAttr: fs.getAttribute("disabled"),
+			innerDisabled: inner.matches(":disabled"),
+			editHidden: edit.hidden,
+			editDisplay: getComputedStyle(edit).display,
+			editDisabled: edit.disabled,
+			findableAttr: findable.getAttribute("hidden"),
+			cbChecked: cb.checked,
+		};
+
+		return { phase1, phase2 };
+	});
+
+	expect(result).toEqual({
+		phase1: {
+			fsAttr: "",
+			innerDisabled: true,
+			editHidden: true,
+			editDisplay: "none",
+			editDisabled: true,
+			findableAttr: "until-found",
+			cbChecked: false,
+		},
+		phase2: {
+			fsAttr: null,
+			innerDisabled: false,
+			editHidden: false,
+			editDisplay: "inline-block",
+			editDisabled: false,
+			findableAttr: null,
+			cbChecked: true,
+		},
+	});
+});

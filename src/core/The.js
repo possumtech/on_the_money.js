@@ -226,6 +226,13 @@ export default class The {
 		disabled: "aria-disabled",
 	};
 
+	// Standard HTML5 boolean attributes: presence = truthy, absence = falsy.
+	static #BOOLEAN_ATTRS = new Set(
+		"allowfullscreen async autofocus autoplay checked controls default defer disabled formnovalidate hidden inert ismap itemscope loop multiple muted nomodule novalidate open playsinline readonly required reversed selected".split(
+			" ",
+		),
+	);
+
 	// ARIA widget states are element-scoped; global state on body is always
 	// data-*.
 	static #attr(el, key) {
@@ -315,9 +322,32 @@ export default class The {
 		if (!spec) return;
 		for (const pair of spec.split(/\s+/)) {
 			const i = pair.indexOf(":");
-			if (i < 1 || pair.slice(i + 1) !== key) continue;
-			const attr = pair.slice(0, i);
-			The.#projectAttribute(item, attr, removed ? null : out);
+			if (i < 1) continue;
+			const rawKey = pair.slice(i + 1);
+			const negated = rawKey[0] === "!";
+			if ((negated ? rawKey.slice(1) : rawKey) !== key) continue;
+			const rawAttr = pair.slice(0, i);
+			const attr = rawAttr.toLowerCase();
+			if (The.#BOOLEAN_ATTRS.has(attr)) {
+				if (!negated && attr === "hidden" && !removed && out === "until-found") {
+					The.#projectAttribute(item, attr, "until-found");
+					continue;
+				}
+				const truthy = !removed && out !== "false";
+				const present = negated ? !truthy : truthy;
+				The.#projectAttribute(item, attr, present ? "" : null);
+				if (attr === "checked" && "checked" in item) item.checked = present;
+				else if (attr === "selected" && "selected" in item)
+					item.selected = present;
+				else if (attr === "muted" && "muted" in item) item.muted = present;
+				continue;
+			}
+			if (negated) {
+				throw new TypeError(
+					`data-bind="${pair}": "!${key}" negation is only valid for HTML boolean attributes`,
+				);
+			}
+			The.#projectAttribute(item, rawAttr, removed ? null : out);
 		}
 	}
 

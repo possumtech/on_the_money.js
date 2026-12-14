@@ -178,6 +178,86 @@ test("data-bind: self-element binding applies on scoped writes", (_t) => {
 	assert.strictEqual(a.getAttribute("href"), "/x");
 });
 
+test("data-bind: HTML5 boolean attributes project by presence/absence and sync live properties", (_t) => {
+	const { document } = setupDOM(`
+		<div id="scope">
+			<fieldset id="fs" data-bind="disabled:busy"></fieldset>
+			<section id="panel" data-bind="hidden:collapsed inert:locked"></section>
+			<input id="cb" type="checkbox" data-bind="checked:done">
+			<select><option id="opt" data-bind="selected:picked">One</option></select>
+		</div>
+	`);
+	const scope = document.querySelector("#scope");
+	const fs = document.querySelector("#fs");
+	const panel = document.querySelector("#panel");
+	const cb = document.querySelector("#cb");
+	const opt = document.querySelector("#opt");
+
+	// Dirty checkedness before state projection
+	cb.checked = true;
+	The.the(scope, {
+		busy: true,
+		collapsed: true,
+		locked: "",
+		done: false,
+		picked: true,
+	});
+	assert.strictEqual(fs.getAttribute("disabled"), "");
+	assert.strictEqual(panel.getAttribute("hidden"), "");
+	assert.strictEqual(panel.getAttribute("inert"), "");
+	assert.strictEqual(cb.getAttribute("checked"), null);
+	assert.strictEqual(cb.checked, false);
+	assert.strictEqual(opt.getAttribute("selected"), "");
+	assert.strictEqual(opt.selected, true);
+
+	The.the(scope, {
+		busy: false,
+		collapsed: "until-found",
+		locked: null,
+		done: true,
+		picked: false,
+	});
+	assert.strictEqual(fs.getAttribute("disabled"), null);
+	assert.strictEqual(panel.getAttribute("hidden"), "until-found");
+	assert.strictEqual(panel.getAttribute("inert"), null);
+	assert.strictEqual(cb.getAttribute("checked"), "");
+	assert.strictEqual(cb.checked, true);
+	assert.strictEqual(opt.getAttribute("selected"), null);
+	assert.strictEqual(opt.selected, false);
+
+	The.the(scope, "collapsed", false);
+	assert.strictEqual(panel.getAttribute("hidden"), null);
+});
+
+test("data-bind: !key negation toggles HTML boolean attributes and rejects non-boolean targets", (_t) => {
+	const { document } = setupDOM(`
+		<div id="row">
+			<button id="edit" type="button" data-bind="hidden:!editable disabled:!can-submit">Edit</button>
+			<span id="guard" data-bind="hidden:!not-editable"></span>
+		</div>
+	`);
+	const row = document.querySelector("#row");
+	const edit = document.querySelector("#edit");
+	const guard = document.querySelector("#guard");
+
+	The.the(row, { editable: false, "can-submit": null });
+	assert.strictEqual(edit.getAttribute("hidden"), "");
+	assert.strictEqual(edit.getAttribute("disabled"), "");
+	assert.strictEqual(guard.getAttribute("hidden"), null);
+
+	The.the(row, { editable: true, "can-submit": true });
+	assert.strictEqual(edit.getAttribute("hidden"), null);
+	assert.strictEqual(edit.getAttribute("disabled"), null);
+
+	const { document: badDoc } = setupDOM(
+		'<a id="bad" data-bind="href:!url">Bad</a>',
+	);
+	assert.throws(
+		() => The.the(badDoc.querySelector("#bad"), "url", "/docs"),
+		/only valid for HTML boolean attributes/,
+	);
+});
+
 test("the(el, key, null): deletes the scoped attribute", (_t) => {
 	const { document } = setupDOM('<div id="el"></div>');
 	const el = document.querySelector("#el");

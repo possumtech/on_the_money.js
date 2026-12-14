@@ -3,6 +3,34 @@ import Markup from "./Markup.js";
 const EXTERNAL_URL_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const TEMPLATE_EXPR_RE = /\{\{|\$\{|\s/;
 
+const BOOLEAN_ATTRS = new Set([
+	"allowfullscreen",
+	"async",
+	"autofocus",
+	"autoplay",
+	"checked",
+	"controls",
+	"default",
+	"defer",
+	"disabled",
+	"formnovalidate",
+	"hidden",
+	"inert",
+	"ismap",
+	"itemscope",
+	"loop",
+	"multiple",
+	"muted",
+	"nomodule",
+	"novalidate",
+	"open",
+	"playsinline",
+	"readonly",
+	"required",
+	"reversed",
+	"selected",
+]);
+
 const blankPreservingNewlines = (text) => text.replace(/[^\r\n]/g, " ");
 
 const stripCssComments = (source) => {
@@ -437,6 +465,38 @@ export default class Linter {
 					'Date formatting requires a valid data-i18n-val. Use ISO date text and set data-i18n-type="date" only after its value is available.',
 				);
 			}
+
+			const rawBind = attrs["data-bind"] ?? lowerAttrs["data-bind"];
+			if (rawBind) {
+				const loc = node.sourceCodeLocation?.attrs?.["data-bind"] ||
+					node.sourceCodeLocation || { startLine: 1, startCol: 1 };
+				for (const pair of rawBind.trim().split(/\s+/)) {
+					if (!pair) continue;
+					const i = pair.indexOf(":");
+					if (i < 1) continue;
+					const attr = pair.slice(0, i).toLowerCase();
+					const rawKey = pair.slice(i + 1);
+					if (!rawKey.startsWith("!")) continue;
+					const key = rawKey.slice(1);
+					if (!key) {
+						Linter.#addViolation(
+							violations,
+							file,
+							{ line: loc.startLine, column: loc.startCol },
+							"HTML-031",
+							`Malformed negated data-bind "${pair}"; provide a canonical state key after "!" (e.g. "hidden:!editable").`,
+						);
+					} else if (!BOOLEAN_ATTRS.has(attr)) {
+						Linter.#addViolation(
+							violations,
+							file,
+							{ line: loc.startLine, column: loc.startCol },
+							"HTML-031",
+							`Negated data-bind "${pair}" targets non-boolean attribute "${attr}"; "!key" negation is valid only for HTML boolean attributes (e.g. hidden, disabled, readonly, required, open, checked, selected, inert).`,
+						);
+					}
+				}
+			}
 		});
 
 		if (documentNavs.length > 1) {
@@ -729,8 +789,11 @@ export default class Linter {
 				const db = inner.attrs?.find((a) => a.name === "data-bind");
 				for (const pair of db?.value?.split(/\s+/) ?? []) {
 					const i = pair.indexOf(":");
-					if (i >= 1)
-						slotKeys.push({ attr: "data-bind", key: pair.slice(i + 1) });
+					if (i >= 1) {
+						const raw = pair.slice(i + 1);
+						const key = raw.startsWith("!") ? raw.slice(1) : raw;
+						if (key) slotKeys.push({ attr: "data-bind", key });
+					}
 				}
 				for (const { attr, key } of slotKeys) {
 					const writer = globalWriteKeys.get(key);
@@ -819,7 +882,11 @@ export default class Linter {
 			for (const m of markup.matchAll(/data-bind=["']([^"']+)["']/g)) {
 				for (const pair of m[1].split(/\s+/)) {
 					const i = pair.indexOf(":");
-					if (i >= 1) consumed.add(pair.slice(i + 1));
+					if (i >= 1) {
+						const raw = pair.slice(i + 1);
+						const key = raw.startsWith("!") ? raw.slice(1) : raw;
+						if (key) consumed.add(key);
+					}
 				}
 			}
 		}
